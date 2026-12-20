@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinika Dapitan — Appointments & Patient Records</title>
+  <style>
+    :root { --bg:#f4f7fb; --card:#fff; --text:#1e293b; --muted:#64748b; --primary:#0f766e; --border:#e2e8f0; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    h1, h2 { margin: 0 0 12px; }
+    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px; }
+    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    .hidden { display: none; }
+    .status { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Login View -->
+    <div id="loginCard" class="card">
+      <h1>Clinika Dapitan Staff Sign-In</h1>
+      <form id="loginForm" class="grid">
+        <input id="loginEmail" type="email" placeholder="Staff email" required />
+        <input id="loginPassword" type="password" placeholder="Password" required />
+        <button type="submit">Sign In</button>
+      </form>
+      <p id="authMsg" class="status"></p>
+    </div>
+
+    <!-- App View -->
+    <div id="appView" class="hidden">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h1 style="margin:0;">Clinika Dapitan Diagnostic Center</h1>
+          <span class="status" id="userLabel"></span>
+        </div>
+        <button id="logoutBtn" class="secondary">Sign Out</button>
+      </div>
+
+      <!-- Create Patient -->
+      <div class="card">
+        <h2>Register Patient</h2>
+        <form id="patientForm" class="grid">
+          <input name="full_name" placeholder="Full Name" required />
+          <input name="birth_date" type="date" required />
+          <select name="sex" required>
+            <option value="">Sex</option>
+            <option>Female</option><option>Male</option><option>Other</option>
+          </select>
+          <input name="contact_number" placeholder="Contact Number" required />
+          <input name="philhealth_pin" placeholder="12-digit PhilHealth PIN (optional)" pattern="[0-9]{12}" />
+          <input name="attachment_notes" placeholder="ID / Attachment notes" />
+          <button type="submit">Save Patient</button>
+        </form>
+        <p id="patientMsg" class="status"></p>
+      </div>
+
+      <!-- Book Appointment -->
+      <div class="card">
+        <h2>Book Appointment</h2>
+        <form id="apptForm" class="grid">
+          <select id="patientSelect" name="patient_id" required>
+            <option value="">Select Patient...</option>
+          </select>
+          <select name="profiler_name" required>
+            <option value="Joy">Joy</option>
+            <option value="Angelo">Angelo</option>
+            <option value="Ariel">Ariel</option>
+          </select>
+          <select name="service_type" required>
+            <option>PhilHealth/YAKAP Registration</option>
+            <option>Diagnostic Lab</option>
+            <option>Consultation</option>
+          </select>
+          <input name="appointment_date" type="date" required />
+          <input name="time_slot" placeholder="e.g. 09:00 AM" required />
+          <button type="submit">Book Slot</button>
+        </form>
+        <p id="apptMsg" class="status"></p>
+      </div>
+
+      <!-- Appointments Table -->
+      <div class="card">
+        <h2>Upcoming Appointments</h2>
+        <div class="grid">
+          <input id="searchInput" placeholder="Search patient name or PIN..." />
+          <select id="profilerFilter">
+            <option value="">All Profilers</option>
+            <option>Joy</option><option>Angelo</option><option>Ariel</option>
+          </select>
+          <button id="refreshBtn" type="button" class="secondary">Refresh</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Date & Time</th><th>Patient</th><th>Service</th><th>Profiler</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="apptBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://haezicyuwopuxeamlfjm.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_-gbNXWShVbd_SlCEsG6Umg_DbXOo5YU';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const el = (id) => document.getElementById(id);
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      const loggedIn = Boolean(session);
+      el('loginCard').classList.toggle('hidden', loggedIn);
+      el('appView').classList.toggle('hidden', !loggedIn);
+      if (loggedIn) {
+        el('userLabel').textContent = `Signed in as ${session.user.email}`;
+        await Promise.all([loadPatients(), loadAppointments()]);
+      }
+    }
+
+    el('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      el('authMsg').textContent = 'Signing in...';
+      const { error } = await sb.auth.signInWithPassword({
+        email: el('loginEmail').value.trim(),
+        password: el('loginPassword').value
+      });
+      el('authMsg').textContent = error ? error.message : '';
+      if (!error) checkSession();
+    });
+
+    el('logoutBtn').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      checkSession();
+    });
+
+    async function loadPatients() {
+      const { data, error } = await sb
+        .from('patients')
+        .select('id, full_name, philhealth_pin')
+        .eq('archived', false)
+        .order('full_name');
+      if (error) return console.error(error);
+
+      el('patientSelect').innerHTML =
+        '<option value="">Select Patient...</option>' +
+        data.map(p => `<option value="${p.id}">${p.full_name}${p.philhealth_pin ? ` (${p.philhealth_pin})` : ''}</option>`).join('');
+    }
+
+    async function loadAppointments() {
+      let query = sb
+        .from('appointments')
+        .select('id, appointment_date, time_slot, service_type, profiler_name, status, patients(full_name, philhealth_pin)')
+        .order('appointment_date', { ascending: true });
+
+      const profiler = el('profilerFilter').value;
+      if (profiler) query = query.eq('profiler_name', profiler);
+
+      const { data, error } = await query;
+      if (error) return console.error(error);
+
+      const q = el('searchInput').value.trim().toLowerCase();
+      const filtered = q
+        ? data.filter(a =>
+            (a.patients?.full_name || '').toLowerCase().includes(q) ||
+            (a.patients?.philhealth_pin || '').includes(q)
+          )
+        : data;
+
+      el('apptBody').innerHTML = filtered.map(a => `
+        <tr>
+          <td>${a.appointment_date} · ${a.time_slot}</td>
+          <td>${a.patients?.full_name || 'Unknown'}</td>
+          <td>${a.service_type}</td>
+          <td>${a.profiler_name}</td>
+          <td>${a.status}</td>
+          <td>
+            <button class="secondary" onclick="updateStatus('${a.id}', 'Completed')">Complete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.updateStatus = async (id, status) => {
+      const { error } = await sb
+        .from('appointments')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('id', id);
+      if (error) return alert(error.message);
+      loadAppointments();
+    };
+
+    el('patientForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const payload = Object.fromEntries(form.entries());
+      if (!payload.philhealth_pin) payload.philhealth_pin = null;
+
+      const { error } = await sb.from('patients').insert(payload).select().single();
+      el('patientMsg').textContent = error ? `Error: ${error.message}` : 'Patient saved.';
+      if (!error) {
+        e.target.reset();
+        loadPatients();
+      }
+    });
+
+    el('apptForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      const { error } = await sb.from('appointments').insert(payload).select().single();
+      el('apptMsg').textContent = error
+        ? (error.code === '23505' ? 'That date and time slot is already booked.' : `Error: ${error.message}`)
+        : 'Appointment booked.';
+      if (!error) {
+        e.target.reset();
+        loadAppointments();
+      }
+    });
+
+    el('refreshBtn').addEventListener('click', loadAppointments);
+    el('profilerFilter').addEventListener('change', loadAppointments);
+    el('searchInput').addEventListener('input', loadAppointments);
+
+    checkSession();
+  </script>
+</body>
+</html>
