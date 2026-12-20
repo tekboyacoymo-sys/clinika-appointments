@@ -5,68 +5,346 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Clinika Dapitan — Appointments & Patient Records</title>
   <style>
-    :root { --bg:#f4f7fb; --card:#fff; --text:#1e293b; --muted:#64748b; --primary:#0f766e; --danger:#dc2626; --border:#e2e8f0; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
-    h1, h2 { margin: 0 0 12px; }
-    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px; }
-    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 600; }
-    button.secondary { background: #e2e8f0; color: var(--text); }
-    button.danger { background: var(--danger); color: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+        :root {
+      --bg: #f1f5f9;
+      --bg-accent: #e0f2fe;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-soft: #ccfbf1;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-soft: #fee2e2;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px -8px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 42%),
+        radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.08), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      padding: 20px 14px 40px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--primary), #14b8a6);
+    }
+
+    code {
+      background: #f1f5f9;
+      color: #0f766e;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.85em;
+    }
+
+    /* Inputs & Selects */
+    input, select, button {
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.4;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    input, select {
+      background: #f8fafc;
+      color: var(--text);
+      width: 100%;
+    }
+
+    input::placeholder {
+      color: #94a3b8;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    /* Buttons */
+    button {
+      background: linear-gradient(180deg, #0d9488 0%, var(--primary) 100%);
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      box-shadow: 0 1px 2px rgba(15, 118, 110, 0.25);
+    }
+
+    button:hover {
+      background: linear-gradient(180deg, #14b8a6 0%, var(--primary-hover) 100%);
+      box-shadow: 0 4px 10px -2px rgba(15, 118, 110, 0.35);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    button.secondary:hover {
+      background: #e2e8f0;
+      color: var(--text);
+      box-shadow: none;
+    }
+
+    button.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      box-shadow: none;
+    }
+
+    button.danger:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Auth Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      margin: 14px 0 16px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tabs button {
+      flex: 1;
+      border-radius: 9px;
+      padding: 9px 12px;
+    }
+
+    .tabs button.secondary {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
+
+    .tabs button.secondary:hover {
+      background: rgba(255, 255, 255, 0.6);
+      color: var(--text);
+    }
+
+    /* Scrollable Sticky-Header Tables */
     .table-wrap {
       overflow: auto;
       max-height: 360px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-top: 10px;
+      border-radius: 12px;
+      margin-top: 12px;
+      background: #ffffff;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
       scrollbar-color: #94a3b8 #f1f5f9;
     }
-    .table-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
-    .table-wrap::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
-    .table-wrap::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 0; font-size: 13px; min-width: 640px; }
+
+    .table-wrap::-webkit-scrollbar { width: 7px; height: 7px; }
+    .table-wrap::-webkit-scrollbar-track { background: #f8fafc; border-radius: 999px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .table-wrap::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0;
+      font-size: 13px;
+      min-width: 640px;
+    }
+
     thead th {
       position: sticky;
       top: 0;
       background: #f8fafc;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       z-index: 1;
       box-shadow: inset 0 -1px 0 var(--border);
     }
-    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    td.nowrap { white-space: nowrap; }
-    .actions { display: flex; gap: 6px; flex-wrap: nowrap; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tabs button { flex: 1; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e2e8f0; color: var(--text); }
-    .badge.admin { background: #ccfbf1; color: #0f766e; }
-    .badge.patient { background: #dbeafe; color: #1d4ed8; }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    td.nowrap {
+      white-space: nowrap;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .actions button {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: #e2e8f0;
+      color: #334155;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .badge.admin {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge.patient {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    /* Status & Visibility */
     .hidden { display: none !important; }
-    #appView:not(.hidden), #patientView:not(.hidden) { display: grid; gap: 16px; }
-    .status { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    #appView:not(.hidden), #patientView:not(.hidden) { display: grid; gap: 18px; }
+
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Edit Patient Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 50;
     }
+
     .modal-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
+      border-radius: 16px;
+      padding: 22px;
       width: 100%;
       max-width: 480px;
       display: grid;
-      gap: 12px;
+      gap: 14px;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+    }
+
+    /* Mobile polish */
+    @media (max-width: 600px) {
+      body { padding: 12px 10px 32px; }
+      .card { padding: 16px; border-radius: 12px; }
+      h1 { font-size: 1.2rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
     }
   </style>
 </head>
