@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Clinika Dapitan — Appointments & Patient Records</title>
   <style>
-    :root { --bg:#f4f7fb; --card:#fff; --text:#1e293b; --muted:#64748b; --primary:#0f766e; --border:#e2e8f0; }
+    :root { --bg:#f4f7fb; --card:#fff; --text:#1e293b; --muted:#64748b; --primary:#0f766e; --danger:#dc2626; --border:#e2e8f0; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
     .container { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
@@ -14,9 +14,14 @@
     input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px; }
     button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 600; }
     button.secondary { background: #e2e8f0; color: var(--text); }
+    button.danger { background: var(--danger); color: #fff; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; min-width: 560px; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e2e8f0; color: var(--text); }
+    .badge.admin { background: #ccfbf1; color: #0f766e; }
     .hidden { display: none; }
     .status { font-size: 13px; color: var(--muted); margin-top: 8px; }
   </style>
@@ -35,11 +40,12 @@
     </div>
 
     <!-- App View -->
-    <div id="appView" class="hidden">
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+    <div id="appView" class="hidden" style="display:grid; gap:16px;">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
         <div>
           <h1 style="margin:0;">Clinika Dapitan Diagnostic Center</h1>
           <span class="status" id="userLabel"></span>
+          <span id="roleBadge" class="badge hidden"></span>
         </div>
         <button id="logoutBtn" class="secondary">Sign Out</button>
       </div>
@@ -97,12 +103,28 @@
           </select>
           <button id="refreshBtn" type="button" class="secondary">Refresh</button>
         </div>
-        <table>
-          <thead>
-            <tr><th>Date & Time</th><th>Patient</th><th>Service</th><th>Profiler</th><th>Status</th><th>Action</th></tr>
-          </thead>
-          <tbody id="apptBody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date & Time</th><th>Patient</th><th>Service</th><th>Profiler</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="apptBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin-Only Panel -->
+      <div id="adminPanel" class="card hidden">
+        <h2>Admin Panel — Staff Profiles</h2>
+        <p class="status" style="margin-top:0;">Visible only to <strong>admin</strong> accounts. Add new login emails under Supabase Authentication → Users, then insert their UUID into <code>staff_profiles</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Full Name</th><th>Role</th><th>Status</th></tr>
+            </thead>
+            <tbody id="staffBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -115,15 +137,52 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     const el = (id) => document.getElementById(id);
+    let currentRole = 'staff';
+
+    async function loadCurrentProfile(userId) {
+      const { data, error } = await sb
+        .from('staff_profiles')
+        .select('full_name, role, active')
+        .eq('id', userId)
+        .single();
+
+      if (error || !data) {
+        currentRole = 'staff';
+        return null;
+      }
+      currentRole = data.role;
+      return data;
+    }
 
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
       const loggedIn = Boolean(session);
       el('loginCard').classList.toggle('hidden', loggedIn);
       el('appView').classList.toggle('hidden', !loggedIn);
+
       if (loggedIn) {
-        el('userLabel').textContent = `Signed in as ${session.user.email}`;
-        await Promise.all([loadPatients(), loadAppointments()]);
+        const profile = await loadCurrentProfile(session.user.id);
+        const isAdmin = currentRole === 'admin';
+
+        el('userLabel').textContent = profile
+          ? `Signed in as ${profile.full_name} (${session.user.email})`
+          : `Signed in as ${session.user.email}`;
+
+        const roleBadge = el('roleBadge');
+        roleBadge.textContent = currentRole.toUpperCase();
+        roleBadge.className = `badge ${isAdmin ? 'admin' : ''}`;
+
+        el('adminPanel').classList.toggle('hidden', !isAdmin);
+
+        await Promise.all([
+          loadPatients(),
+          loadAppointments(),
+          isAdmin ? loadStaffProfiles() : Promise.resolve()
+        ]);
+      } else {
+        currentRole = 'staff';
+        el('adminPanel').classList.add('hidden');
+        el('roleBadge').classList.add('hidden');
       }
     }
 
@@ -156,6 +215,24 @@
         data.map(p => `<option value="${p.id}">${p.full_name}${p.philhealth_pin ? ` (${p.philhealth_pin})` : ''}</option>`).join('');
     }
 
+    async function loadStaffProfiles() {
+      const { data, error } = await sb
+        .from('staff_profiles')
+        .select('full_name, role, active')
+        .order('role', { ascending: true })
+        .order('full_name', { ascending: true });
+
+      if (error) return console.error(error);
+
+      el('staffBody').innerHTML = data.map(s => `
+        <tr>
+          <td>${s.full_name}</td>
+          <td><span class="badge ${s.role === 'admin' ? 'admin' : ''}">${s.role}</span></td>
+          <td>${s.active ? 'Active' : 'Inactive'}</td>
+        </tr>
+      `).join('');
+    }
+
     async function loadAppointments() {
       let query = sb
         .from('appointments')
@@ -176,6 +253,8 @@
           )
         : data;
 
+      const isAdmin = currentRole === 'admin';
+
       el('apptBody').innerHTML = filtered.map(a => `
         <tr>
           <td>${a.appointment_date} · ${a.time_slot}</td>
@@ -183,8 +262,9 @@
           <td>${a.service_type}</td>
           <td>${a.profiler_name}</td>
           <td>${a.status}</td>
-          <td>
+          <td class="actions">
             <button class="secondary" onclick="updateStatus('${a.id}', 'Completed')">Complete</button>
+            ${isAdmin ? `<button class="danger" onclick="deleteAppointment('${a.id}')">Delete</button>` : ''}
           </td>
         </tr>
       `).join('');
@@ -199,10 +279,19 @@
       loadAppointments();
     };
 
+    window.deleteAppointment = async (id) => {
+      if (!confirm('Permanently delete this appointment?')) return;
+      const { error } = await sb
+        .from('appointments')
+        .delete()
+        .eq('id', id);
+      if (error) return alert(error.message);
+      loadAppointments();
+    };
+
     el('patientForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const form = new FormData(e.target);
-      const payload = Object.fromEntries(form.entries());
+      const payload = Object.fromEntries(new FormData(e.target).entries());
       if (!payload.philhealth_pin) payload.philhealth_pin = null;
 
       const { error } = await sb.from('patients').insert(payload).select().single();
