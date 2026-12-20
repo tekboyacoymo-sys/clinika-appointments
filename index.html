@@ -76,10 +76,11 @@
           <select id="patientSelect" name="patient_id" required>
             <option value="">Select Patient...</option>
           </select>
-          <select name="profiler_name" required>
-            <option value="Joy">Joy</option>
-            <option value="Angelo">Angelo</option>
-            <option value="Ariel">Ariel</option>
+          <select name="doctor_name" required>
+            <option value="">Select Doctor...</option>
+            <option value="Dr. Edeliza L. Castor (OB-GYNE)">Dr. Edeliza L. Castor — OB-GYNE</option>
+            <option value="Dr. Caselyn Jumawan (Family Doctor)">Dr. Caselyn Jumawan — Family Doctor</option>
+            <option value="Dr. Sonia Gador (Pedia)">Dr. Sonia Gador — Pedia</option>
           </select>
           <select name="service_type" required>
             <option>PhilHealth/YAKAP Registration</option>
@@ -98,16 +99,18 @@
         <h2>Upcoming Appointments</h2>
         <div class="grid">
           <input id="searchInput" placeholder="Search patient name or PIN..." />
-          <select id="profilerFilter">
-            <option value="">All Profilers</option>
-            <option>Joy</option><option>Angelo</option><option>Ariel</option>
+          <select id="doctorFilter">
+            <option value="">All Doctors</option>
+            <option value="Dr. Edeliza L. Castor (OB-GYNE)">Dr. Edeliza L. Castor — OB-GYNE</option>
+            <option value="Dr. Caselyn Jumawan (Family Doctor)">Dr. Caselyn Jumawan — Family Doctor</option>
+            <option value="Dr. Sonia Gador (Pedia)">Dr. Sonia Gador — Pedia</option>
           </select>
           <button id="refreshBtn" type="button" class="secondary">Refresh</button>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Date & Time</th><th>Patient</th><th>Service</th><th>Profiler</th><th>Status</th><th>Action</th></tr>
+              <tr><th>Date & Time</th><th>Patient</th><th>Service</th><th>Doctor</th><th>Status</th><th>Action</th></tr>
             </thead>
             <tbody id="apptBody"></tbody>
           </table>
@@ -255,11 +258,11 @@
     async function loadAppointments() {
       let query = sb
         .from('appointments')
-        .select('id, appointment_date, time_slot, service_type, profiler_name, status, patients(full_name, philhealth_pin)')
+        .select('id, appointment_date, time_slot, service_type, doctor_name, status, patients(full_name, philhealth_pin)')
         .order('appointment_date', { ascending: true });
 
-      const profiler = el('profilerFilter').value;
-      if (profiler) query = query.eq('profiler_name', profiler);
+      const doctor = el('doctorFilter').value;
+      if (doctor) query = query.eq('doctor_name', doctor);
 
       const { data, error } = await query;
       if (error) return console.error(error);
@@ -279,7 +282,7 @@
           <td>${a.appointment_date} · ${a.time_slot}</td>
           <td>${a.patients?.full_name || 'Unknown'}</td>
           <td>${a.service_type}</td>
-          <td>${a.profiler_name}</td>
+          <td>${a.doctor_name}</td>
           <td>${a.status}</td>
           <td class="actions">
             <button class="secondary" onclick="updateStatus('${a.id}', 'Completed')">Complete</button>
@@ -335,7 +338,7 @@
     });
 
     el('refreshBtn').addEventListener('click', loadAppointments);
-    el('profilerFilter').addEventListener('change', loadAppointments);
+    el('doctorFilter').addEventListener('change', loadAppointments);
     el('searchInput').addEventListener('input', loadAppointments);
 
     if (sb) {
