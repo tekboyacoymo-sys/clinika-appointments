@@ -257,6 +257,7 @@
     let sb = null;
     let currentRole = null;
     let currentPatient = null;
+    let apptChannel = null;
 
     try {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -604,9 +605,29 @@
     el('doctorFilter').addEventListener('change', loadAppointments);
     el('searchInput').addEventListener('input', loadAppointments);
 
+    function subscribeRealtime() {
+      if (!sb || apptChannel) return;
+
+      apptChannel = sb
+        .channel('appointments-live')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'appointments' },
+          () => {
+            if (currentRole === 'patient') {
+              loadMyAppointments();
+            } else if (currentRole === 'staff' || currentRole === 'admin') {
+              loadAppointments();
+            }
+          }
+        )
+        .subscribe();
+    }
+
     if (sb) {
       sb.auth.getSession().then(({ data }) => renderSession(data.session));
       sb.auth.onAuthStateChange((_event, session) => renderSession(session));
+      subscribeRealtime();
     }
   </script>
 </body>
