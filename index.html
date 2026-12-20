@@ -22,7 +22,8 @@
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e2e8f0; color: var(--text); }
     .badge.admin { background: #ccfbf1; color: #0f766e; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
+    #appView:not(.hidden) { display: grid; gap: 16px; }
     .status { font-size: 13px; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
@@ -40,14 +41,14 @@
     </div>
 
     <!-- App View -->
-    <div id="appView" class="hidden" style="display:grid; gap:16px;">
+    <div id="appView" class="hidden">
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
         <div>
           <h1 style="margin:0;">Clinika Dapitan Diagnostic Center</h1>
           <span class="status" id="userLabel"></span>
           <span id="roleBadge" class="badge hidden"></span>
         </div>
-        <button id="logoutBtn" class="secondary">Sign Out</button>
+        <button id="logoutBtn" type="button" class="secondary">Sign Out</button>
       </div>
 
       <!-- Create Patient -->
@@ -186,107 +187,7 @@
       }
     }
 
-    el('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      el('authMsg').textContent = 'Signing in...';
-      const { error } = await sb.auth.signInWithPassword({
-        email: el('loginEmail').value.trim(),
-        password: el('loginPassword').value
-      });
-      el('authMsg').textContent = error ? error.message : '';
-      if (!error) checkSession();
-    });
-
-    el('logoutBtn').addEventListener('click', async () => {
-      await sb.auth.signOut();
-      checkSession();
-    });
-
-    async function loadPatients() {
-      const { data, error } = await sb
-        .from('patients')
-        .select('id, full_name, philhealth_pin')
-        .eq('archived', false)
-        .order('full_name');
-      if (error) return console.error(error);
-
-      el('patientSelect').innerHTML =
-        '<option value="">Select Patient...</option>' +
-        data.map(p => `<option value="${p.id}">${p.full_name}${p.philhealth_pin ? ` (${p.philhealth_pin})` : ''}</option>`).join('');
-    }
-
-    async function loadStaffProfiles() {
-      const { data, error } = await sb
-        .from('staff_profiles')
-        .select('full_name, role, active')
-        .order('role', { ascending: true })
-        .order('full_name', { ascending: true });
-
-      if (error) return console.error(error);
-
-      el('staffBody').innerHTML = data.map(s => `
-        <tr>
-          <td>${s.full_name}</td>
-          <td><span class="badge ${s.role === 'admin' ? 'admin' : ''}">${s.role}</span></td>
-          <td>${s.active ? 'Active' : 'Inactive'}</td>
-        </tr>
-      `).join('');
-    }
-
-    async function loadAppointments() {
-      let query = sb
-        .from('appointments')
-        .select('id, appointment_date, time_slot, service_type, profiler_name, status, patients(full_name, philhealth_pin)')
-        .order('appointment_date', { ascending: true });
-
-      const profiler = el('profilerFilter').value;
-      if (profiler) query = query.eq('profiler_name', profiler);
-
-      const { data, error } = await query;
-      if (error) return console.error(error);
-
-      const q = el('searchInput').value.trim().toLowerCase();
-      const filtered = q
-        ? data.filter(a =>
-            (a.patients?.full_name || '').toLowerCase().includes(q) ||
-            (a.patients?.philhealth_pin || '').includes(q)
-          )
-        : data;
-
-      const isAdmin = currentRole === 'admin';
-
-      el('apptBody').innerHTML = filtered.map(a => `
-        <tr>
-          <td>${a.appointment_date} · ${a.time_slot}</td>
-          <td>${a.patients?.full_name || 'Unknown'}</td>
-          <td>${a.service_type}</td>
-          <td>${a.profiler_name}</td>
-          <td>${a.status}</td>
-          <td class="actions">
-            <button class="secondary" onclick="updateStatus('${a.id}', 'Completed')">Complete</button>
-            ${isAdmin ? `<button class="danger" onclick="deleteAppointment('${a.id}')">Delete</button>` : ''}
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    window.updateStatus = async (id, status) => {
-      const { error } = await sb
-        .from('appointments')
-        .update({ status, updated_at: new Date().toISOString() })
-        .eq('id', id);
-      if (error) return alert(error.message);
-      loadAppointments();
-    };
-
-    window.deleteAppointment = async (id) => {
-      if (!confirm('Permanently delete this appointment?')) return;
-      const { error } = await sb
-        .from('appointments')
-        .delete()
-        .eq('id', id);
-      if (error) return alert(error.message);
-      loadAppointments();
+    el('loginForm').addEventListener('submit', async (
     };
 
     el('patientForm').addEventListener('submit', async (e) => {
