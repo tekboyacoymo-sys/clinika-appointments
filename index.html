@@ -34,10 +34,10 @@
   <div class="container">
     <!-- Auth View -->
     <div id="loginCard" class="card">
-      <h1>Clinika Dapitan Booking System</h1>
+      <h1>Clinika Dapitan Diagnostic Center</h1>
       <div class="tabs">
         <button id="tabLogin" type="button">Sign In</button>
-        <button id="tabSignup" type="button" class="secondary">Create Your Account</button>
+        <button id="tabSignup" type="button" class="secondary">Create Patient Account</button>
       </div>
 
       <!-- Sign In Form -->
@@ -108,7 +108,9 @@
             <option>Consultation</option>
           </select>
           <input name="appointment_date" type="date" required />
-          <input name="time_slot" placeholder="e.g. 09:00 AM" required />
+          <select name="time_slot" class="time-slot-select" required>
+            <option value="">Select Time...</option>
+          </select>
           <button type="submit">Book Slot</button>
         </form>
         <p id="patientApptMsg" class="status"></p>
@@ -175,7 +177,9 @@
             <option>Consultation</option>
           </select>
           <input name="appointment_date" type="date" required />
-          <input name="time_slot" placeholder="e.g. 09:00 AM" required />
+          <select name="time_slot" class="time-slot-select" required>
+            <option value="">Select Time...</option>
+          </select>
           <button type="submit">Book Slot</button>
         </form>
         <p id="apptMsg" class="status"></p>
@@ -239,6 +243,22 @@
     } catch (err) {
       el('authMsg').textContent = `Init error: ${err.message}`;
     }
+
+    // Populate 30-minute time slots (08:00 AM - 11:30 AM, 01:00 PM - 05:00 PM)
+    function populateTimeSlots() {
+      const slots = [
+        '08:00 AM', '08:30 AM', '09:00 AM', '09:30 AM',
+        '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
+        '01:00 PM', '01:30 PM', '02:00 PM', '02:30 PM',
+        '03:00 PM', '03:30 PM', '04:00 PM', '04:30 PM', '05:00 PM'
+      ];
+      document.querySelectorAll('.time-slot-select').forEach((select) => {
+        select.innerHTML =
+          '<option value="">Select Time...</option>' +
+          slots.map(t => `<option value="${t}">${t}</option>`).join('');
+      });
+    }
+    populateTimeSlots();
 
     // Auth tab switching
     function showAuthTab(mode) {
@@ -421,7 +441,7 @@
 
       const { error } = await sb.from('appointments').insert(payload).select().single();
       el('patientApptMsg').textContent = error
-        ? (error.code === '23505' ? 'That date and time slot is already booked.' : `Error: ${error.message}`)
+        ? (error.code === '23505' ? 'That doctor is already booked for this date and time slot.' : `Error: ${error.message}`)
         : 'Appointment booked!';
       if (!error) {
         e.target.reset();
@@ -557,7 +577,7 @@
       const payload = Object.fromEntries(new FormData(e.target).entries());
       const { error } = await sb.from('appointments').insert(payload).select().single();
       el('apptMsg').textContent = error
-        ? (error.code === '23505' ? 'That date and time slot is already booked.' : `Error: ${error.message}`)
+        ? (error.code === '23505' ? 'That doctor is already booked for this date and time slot.' : `Error: ${error.message}`)
         : 'Appointment booked.';
       if (!error) {
         e.target.reset();
