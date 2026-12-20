@@ -48,6 +48,26 @@
     .hidden { display: none !important; }
     #appView:not(.hidden), #patientView:not(.hidden) { display: grid; gap: 16px; }
     .status { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      gap: 12px;
+    }
   </style>
 </head>
 <body>
@@ -228,6 +248,22 @@
         </div>
       </div>
 
+      <!-- Registered Patients (Edit / Archive) -->
+      <div class="card">
+        <h2>Registered Patients</h2>
+        <div class="grid">
+          <input id="patientSearchInput" placeholder="Search name, contact, or PIN..." />
+        </div>
+        <div class="table-wrap" style="max-height: 280px;">
+          <table>
+            <thead>
+              <tr><th>Full Name</th><th>Contact</th><th>PhilHealth PIN</th><th>Action</th></tr>
+            </thead>
+            <tbody id="patientsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Admin-Only Panel -->
       <div id="adminPanel" class="card hidden">
         <h2>Admin Panel — Staff Profiles</h2>
@@ -244,6 +280,30 @@
     </div>
   </div>
 
+  <!-- Edit Patient Modal -->
+  <div id="editPatientModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 style="margin:0;">Edit Patient</h2>
+      <form id="editPatientForm" class="grid" style="grid-template-columns: 1fr;">
+        <input type="hidden" name="id" />
+        <input name="full_name" placeholder="Full Name" required />
+        <input name="birth_date" type="date" required />
+        <select name="sex" required>
+          <option value="">Sex</option>
+          <option>Female</option><option>Male</option><option>Other</option>
+        </select>
+        <input name="contact_number" placeholder="Contact Number" required />
+        <input name="philhealth_pin" placeholder="12-digit PhilHealth PIN (optional)" pattern="[0-9]{12}" />
+        <input name="attachment_notes" placeholder="ID / Attachment notes" />
+        <div class="actions" style="justify-content:flex-end;">
+          <button id="cancelEditPatient" type="button" class="secondary">Cancel</button>
+          <button type="submit">Save Changes</button>
+        </div>
+      </form>
+      <p id="editPatientMsg" class="status" style="margin:0;"></p>
+    </div>
+  </div>
+
   <!-- Supabase JS v2 CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -257,6 +317,7 @@
     let sb = null;
     let currentRole = null;
     let currentPatient = null;
+    let allPatients = [];
     let apptChannel = null;
 
     try {
@@ -491,15 +552,94 @@
     async function loadPatients() {
       const { data, error } = await sb
         .from('patients')
-        .select('id, full_name, philhealth_pin')
+        .select('*')
         .eq('archived', false)
         .order('full_name');
       if (error) return console.error(error);
 
+      allPatients = data || [];
+
       el('patientSelect').innerHTML =
         '<option value="">Select Patient...</option>' +
-        data.map(p => `<option value="${p.id}">${p.full_name}${p.philhealth_pin ? ` (${p.philhealth_pin})` : ''}</option>`).join('');
+        allPatients.map(p => `<option value="${p.id}">${p.full_name}${p.philhealth_pin ? ` (${p.philhealth_pin})` : ''}</option>`).join('');
+
+      renderPatientsTable();
     }
+
+    function renderPatientsTable() {
+      const q = (el('patientSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = q
+        ? allPatients.filter(p =>
+            (p.full_name || '').toLowerCase().includes(q) ||
+            (p.contact_number || '').toLowerCase().includes(q) ||
+            (p.philhealth_pin || '').includes(q)
+          )
+        : allPatients;
+
+      el('patientsBody').innerHTML = filtered.map(p => `
+        <tr>
+          <td>${p.full_name}</td>
+          <td class="nowrap">${p.contact_number || ''}</td>
+          <td class="nowrap">${p.philhealth_pin || '—'}</td>
+          <td class="actions nowrap">
+            <button class="secondary" onclick="openEditPatient('${p.id}')">Edit</button>
+            <button class="danger" onclick="archivePatient('${p.id}')">Archive</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="status">No patients found.</td></tr>';
+    }
+
+    window.openEditPatient = (id) => {
+      const p = allPatients.find(item => item.id === id);
+      if (!p) return;
+      const form = el('editPatientForm');
+      form.id.value = p.id;
+      form.full_name.value = p.full_name || '';
+      form.birth_date.value = p.birth_date || '';
+      form.sex.value = p.sex || '';
+      form.contact_number.value = p.contact_number || '';
+      form.philhealth_pin.value = p.philhealth_pin || '';
+      form.attachment_notes.value = p.attachment_notes || '';
+      el('editPatientMsg').textContent = '';
+      el('editPatientModal').classList.remove('hidden');
+    };
+
+    window.archivePatient = async (id) => {
+      if (!confirm('Archive this patient record? It will be hidden from the booking dropdown.')) return;
+      const { error } = await sb
+        .from('patients')
+        .update({ archived: true })
+        .eq('id', id);
+      if (error) return alert(error.message);
+      await loadPatients();
+    };
+
+    el('cancelEditPatient').addEventListener('click', () => {
+      el('editPatientModal').classList.add('hidden');
+    });
+
+    el('editPatientForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(e.target).entries());
+      const patientId = formData.id;
+      delete formData.id;
+      if (!formData.philhealth_pin) formData.philhealth_pin = null;
+
+      const { error } = await sb
+        .from('patients')
+        .update(formData)
+        .eq('id', patientId);
+
+      if (error) {
+        el('editPatientMsg').textContent = `Error: ${error.message}`;
+        return;
+      }
+
+      el('editPatientModal').classList.add('hidden');
+      await Promise.all([loadPatients(), loadAppointments()]);
+    });
+
+    el('patientSearchInput').addEventListener('input', renderPatientsTable);
 
     async function loadStaffProfiles() {
       const { data, error } = await sb
