@@ -20,27 +20,114 @@
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; min-width: 560px; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tabs button { flex: 1; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e2e8f0; color: var(--text); }
     .badge.admin { background: #ccfbf1; color: #0f766e; }
+    .badge.patient { background: #dbeafe; color: #1d4ed8; }
     .hidden { display: none !important; }
-    #appView:not(.hidden) { display: grid; gap: 16px; }
+    #appView:not(.hidden), #patientView:not(.hidden) { display: grid; gap: 16px; }
     .status { font-size: 13px; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Login View -->
+    <!-- Auth View -->
     <div id="loginCard" class="card">
-      <h1>Clinika Dapitan Staff Sign-In</h1>
+      <h1>Clinika Dapitan Diagnostic Center</h1>
+      <div class="tabs">
+        <button id="tabLogin" type="button">Sign In</button>
+        <button id="tabSignup" type="button" class="secondary">Create Patient Account</button>
+      </div>
+
+      <!-- Sign In Form -->
       <form id="loginForm" class="grid">
-        <input id="loginEmail" type="email" placeholder="Staff email" required />
+        <input id="loginEmail" type="email" placeholder="Email address" required />
         <input id="loginPassword" type="password" placeholder="Password" required />
         <button type="submit">Sign In</button>
       </form>
+
+      <!-- Patient Sign Up Form -->
+      <form id="signupForm" class="grid hidden">
+        <input name="full_name" placeholder="Full Name" required />
+        <input name="birth_date" type="date" required />
+        <select name="sex" required>
+          <option value="">Sex</option>
+          <option>Female</option><option>Male</option><option>Other</option>
+        </select>
+        <input name="contact_number" placeholder="Contact Number" required />
+        <input name="philhealth_pin" placeholder="12-digit PhilHealth PIN (optional)" pattern="[0-9]{12}" />
+        <input name="email" type="email" placeholder="Email address" required />
+        <input name="password" type="password" placeholder="Create password (min 6 chars)" minlength="6" required />
+        <button type="submit">Create Account</button>
+      </form>
+
       <p id="authMsg" class="status"></p>
     </div>
 
-    <!-- App View -->
+    <!-- Patient Self-Booking Portal -->
+    <div id="patientView" class="hidden">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div>
+          <h1 style="margin:0;">Clinika Dapitan — Patient Portal</h1>
+          <span class="status" id="patientUserLabel"></span>
+          <span class="badge patient">PATIENT</span>
+        </div>
+        <button id="patientLogoutBtn" type="button" class="secondary">Sign Out</button>
+      </div>
+
+      <div class="card">
+        <h2>My Profile</h2>
+        <p id="myProfileInfo" class="status" style="margin-top:0;"></p>
+        <form id="patientSelfProfileForm" class="grid hidden">
+          <input name="full_name" placeholder="Full Name" required />
+          <input name="birth_date" type="date" required />
+          <select name="sex" required>
+            <option value="">Sex</option>
+            <option>Female</option><option>Male</option><option>Other</option>
+          </select>
+          <input name="contact_number" placeholder="Contact Number" required />
+          <input name="philhealth_pin" placeholder="12-digit PhilHealth PIN (optional)" pattern="[0-9]{12}" />
+          <button type="submit">Save My Profile</button>
+        </form>
+        <p id="selfProfileMsg" class="status"></p>
+      </div>
+
+      <div class="card">
+        <h2>Book an Appointment</h2>
+        <form id="patientApptForm" class="grid">
+          <select name="doctor_name" required>
+            <option value="">Select Doctor...</option>
+            <option value="Dr. Edeliza L. Castor (OB-GYNE)">Dr. Edeliza L. Castor — OB-GYNE</option>
+            <option value="Dr. Caselyn Jumawan (Family Doctor)">Dr. Caselyn Jumawan — Family Doctor</option>
+            <option value="Dr. Sonia Gador (Pedia)">Dr. Sonia Gador — Pedia</option>
+          </select>
+          <select name="service_type" required>
+            <option>PhilHealth/YAKAP Registration</option>
+            <option>Diagnostic Lab</option>
+            <option>Consultation</option>
+          </select>
+          <input name="appointment_date" type="date" required />
+          <input name="time_slot" placeholder="e.g. 09:00 AM" required />
+          <button type="submit">Book Slot</button>
+        </form>
+        <p id="patientApptMsg" class="status"></p>
+      </div>
+
+      <div class="card">
+        <h2>My Appointments</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date & Time</th><th>Service</th><th>Doctor</th><th>Status</th></tr>
+            </thead>
+            <tbody id="myApptBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Staff & Admin View -->
     <div id="appView" class="hidden">
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
         <div>
@@ -144,7 +231,8 @@
     const SUPABASE_URL = 'https://haezicyuwopuxeamlfjm.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_-gbNXWShVbd_SlCEsG6Umg_DbXOo5YU';
     let sb = null;
-    let currentRole = 'staff';
+    let currentRole = null;
+    let currentPatient = null;
 
     try {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -152,50 +240,90 @@
       el('authMsg').textContent = `Init error: ${err.message}`;
     }
 
-    async function loadCurrentProfile(userId) {
+    // Auth tab switching
+    function showAuthTab(mode) {
+      const isLogin = mode === 'login';
+      el('loginForm').classList.toggle('hidden', !isLogin);
+      el('signupForm').classList.toggle('hidden', isLogin);
+      el('tabLogin').className = isLogin ? '' : 'secondary';
+      el('tabSignup').className = isLogin ? 'secondary' : '';
+      el('authMsg').textContent = '';
+    }
+    el('tabLogin').addEventListener('click', () => showAuthTab('login'));
+    el('tabSignup').addEventListener('click', () => showAuthTab('signup'));
+
+    async function loadStaffProfile(userId) {
       const { data, error } = await sb
         .from('staff_profiles')
         .select('full_name, role, active')
         .eq('id', userId)
-        .single();
+        .maybeSingle();
 
-      if (error || !data) {
-        currentRole = 'staff';
-        return null;
-      }
-      currentRole = data.role;
+      if (error || !data || !data.active) return null;
       return data;
+    }
+
+    async function loadMyPatientProfile(userId) {
+      const { data } = await sb
+        .from('patients')
+        .select('*')
+        .eq('user_id', userId)
+        .maybeSingle();
+      currentPatient = data || null;
+      return currentPatient;
     }
 
     async function renderSession(session) {
       const loggedIn = Boolean(session);
       el('loginCard').classList.toggle('hidden', loggedIn);
-      el('appView').classList.toggle('hidden', !loggedIn);
 
       if (!loggedIn) {
-        currentRole = 'staff';
+        currentRole = null;
+        currentPatient = null;
+        el('appView').classList.add('hidden');
+        el('patientView').classList.add('hidden');
         el('adminPanel').classList.add('hidden');
         el('roleBadge').classList.add('hidden');
         return;
       }
 
-      const profile = await loadCurrentProfile(session.user.id);
-      const isAdmin = currentRole === 'admin';
+      const staffProfile = await loadStaffProfile(session.user.id);
 
-      el('userLabel').textContent = profile
-        ? `Signed in as ${profile.full_name} (${session.user.email})`
-        : `Signed in as ${session.user.email}`;
+      if (staffProfile) {
+        // Staff or Admin view
+        currentRole = staffProfile.role;
+        const isAdmin = currentRole === 'admin';
+        el('patientView').classList.add('hidden');
+        el('appView').classList.remove('hidden');
 
-      const roleBadge = el('roleBadge');
-      roleBadge.textContent = currentRole.toUpperCase();
-      roleBadge.className = `badge ${isAdmin ? 'admin' : ''}`;
-      el('adminPanel').classList.toggle('hidden', !isAdmin);
+        el('userLabel').textContent = `Signed in as ${staffProfile.full_name} (${session.user.email})`;
+        const roleBadge = el('roleBadge');
+        roleBadge.textContent = currentRole.toUpperCase();
+        roleBadge.className = `badge ${isAdmin ? 'admin' : ''}`;
+        el('adminPanel').classList.toggle('hidden', !isAdmin);
 
-      await Promise.all([
-        loadPatients(),
-        loadAppointments(),
-        isAdmin ? loadStaffProfiles() : Promise.resolve()
-      ]);
+        await Promise.all([
+          loadPatients(),
+          loadAppointments(),
+          isAdmin ? loadStaffProfiles() : Promise.resolve()
+        ]);
+      } else {
+        // Patient self-booking view
+        currentRole = 'patient';
+        el('appView').classList.add('hidden');
+        el('patientView').classList.remove('hidden');
+        el('patientUserLabel').textContent = `Signed in as ${session.user.email}`;
+
+        const p = await loadMyPatientProfile(session.user.id);
+        if (p) {
+          el('myProfileInfo').textContent = `${p.full_name} · ${p.contact_number}${p.philhealth_pin ? ` · PhilHealth PIN: ${p.philhealth_pin}` : ''}`;
+          el('patientSelfProfileForm').classList.add('hidden');
+        } else {
+          el('myProfileInfo').textContent = 'Please complete your profile before booking an appointment.';
+          el('patientSelfProfileForm').classList.remove('hidden');
+        }
+        await loadMyAppointments();
+      }
     }
 
     el('loginForm').addEventListener('submit', async (e) => {
@@ -218,12 +346,112 @@
       }
     });
 
-    el('logoutBtn').addEventListener('click', async () => {
+    el('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sb) return;
+      const form = Object.fromEntries(new FormData(e.target).entries());
+      el('authMsg').textContent = 'Creating account...';
+      try {
+        const { data, error } = await sb.auth.signUp({
+          email: form.email.trim(),
+          password: form.password
+        });
+        if (error) {
+          el('authMsg').textContent = error.message;
+          return;
+        }
+        if (data.session && data.user) {
+          const { error: pErr } = await sb.from('patients').insert({
+            user_id: data.user.id,
+            full_name: form.full_name.trim(),
+            birth_date: form.birth_date,
+            sex: form.sex,
+            contact_number: form.contact_number.trim(),
+            philhealth_pin: form.philhealth_pin || null
+          });
+          if (pErr) {
+            el('authMsg').textContent = `Account created, but profile error: ${pErr.message}`;
+            return;
+          }
+          e.target.reset();
+          el('authMsg').textContent = '';
+          await renderSession(data.session);
+        } else {
+          el('authMsg').textContent = 'Account created! Please check your email to confirm, then sign in.';
+          showAuthTab('login');
+        }
+      } catch (err) {
+        el('authMsg').textContent = `Sign-up error: ${err.message}`;
+      }
+    });
+
+    const handleLogout = async () => {
       if (!sb) return;
       await sb.auth.signOut();
       await renderSession(null);
+    };
+    el('logoutBtn').addEventListener('click', handleLogout);
+    el('patientLogoutBtn').addEventListener('click', handleLogout);
+
+    // Patient Self-Profile save (if missing)
+    el('patientSelfProfileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      payload.user_id = session.user.id;
+      if (!payload.philhealth_pin) payload.philhealth_pin = null;
+
+      const { error } = await sb.from('patients').insert(payload).select().single();
+      el('selfProfileMsg').textContent = error ? `Error: ${error.message}` : 'Profile saved!';
+      if (!error) {
+        await renderSession(session);
+      }
     });
 
+    // Patient Self-Booking
+    el('patientApptForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentPatient) {
+        el('patientApptMsg').textContent = 'Please complete your profile above first.';
+        return;
+      }
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      payload.patient_id = currentPatient.id;
+
+      const { error } = await sb.from('appointments').insert(payload).select().single();
+      el('patientApptMsg').textContent = error
+        ? (error.code === '23505' ? 'That date and time slot is already booked.' : `Error: ${error.message}`)
+        : 'Appointment booked!';
+      if (!error) {
+        e.target.reset();
+        loadMyAppointments();
+      }
+    });
+
+    async function loadMyAppointments() {
+      if (!currentPatient) {
+        el('myApptBody').innerHTML = '';
+        return;
+      }
+      const { data, error } = await sb
+        .from('appointments')
+        .select('appointment_date, time_slot, service_type, doctor_name, status')
+        .eq('patient_id', currentPatient.id)
+        .order('appointment_date', { ascending: true });
+      if (error) return console.error(error);
+
+      el('myApptBody').innerHTML = data.map(a => `
+        <tr>
+          <td>${a.appointment_date} · ${a.time_slot}</td>
+          <td>${a.service_type}</td>
+          <td>${a.doctor_name}</td>
+          <td>${a.status}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="status">No appointments yet.</td></tr>';
+    }
+
+    // Staff/Admin functions
     async function loadPatients() {
       const { data, error } = await sb
         .from('patients')
