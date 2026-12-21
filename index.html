@@ -978,17 +978,18 @@
         el('roleBadge').classList.add('hidden');
         return;
       }
-
+      
       const staffProfile = await loadStaffProfile(session.user.id);
-
       if (staffProfile && !staffProfile.active) {
+        const msg = 'This staff account has been deactivated. Please contact the clinic administrator.';
         await sb.auth.signOut();
         el('appView').classList.add('hidden');
         el('patientView').classList.add('hidden');
         el('authSection').classList.remove('hidden');
-        el('authMsg').textContent = 'This staff account has been deactivated. Please contact the clinic administrator.';
+        el('authMsg').textContent = msg;
+        setTimeout(() => { el('authMsg').textContent = msg; }, 50);
         return;
-     }
+      }
 
       if (staffProfile) {
         currentRole = staffProfile.role;
