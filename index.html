@@ -1497,19 +1497,32 @@
       }
     });
 
-    if (sb) {
-      let authBooted = false;
-      sb.auth.getSession().then(({ data }) => {
-        authBooted = true;
-        renderSession(data.session);
+  if (sb) {
+  let authBooted = false;
+  sb.auth.getSession()
+    .then(({ data, error }) => {
+      authBooted = true;
+      if (error) {
+        el('authMsg').textContent = `Session error: ${error.message}`;
+        return;
+      }
+      return renderSession(data.session);
+    })
+    .catch((err) => {
+      authBooted = true;
+      el('authMsg').textContent = `Session load failed: ${err?.message || err}`;
+    });
+
+  sb.auth.onAuthStateChange((event, session) => {
+    if (!authBooted && event === 'INITIAL_SESSION') return;
+    if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED') {
+      renderSession(session).catch((err) => {
+        el('authMsg').textContent = `Render error: ${err?.message || err}`;
       });
-      sb.auth.onAuthStateChange((event, session) => {
-        if (!authBooted && event === 'INITIAL_SESSION') return;
-        if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED') {
-          renderSession(session);
-        }
-      });
-      subscribeRealtime();
+    }
+  });
+
+  subscribeRealtime();
     }
   </script>
 </body>
