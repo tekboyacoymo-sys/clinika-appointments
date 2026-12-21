@@ -972,6 +972,7 @@
         el('authSection').classList.remove('hidden');
         return;
       }
+        const staffProfile = await loadStaffProfile(session.user.id);
       
       if (staffProfile && !staffProfile.active) {
         const msg = 'This staff account has been deactivated. Please contact the clinic administrator.';
