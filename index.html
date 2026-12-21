@@ -982,7 +982,8 @@
         el('appView').classList.add('hidden');
         el('patientView').classList.add('hidden');
         el('authSection').classList.remove('hidden'); 
-        await sb.auth.signOut();
+       // await sb.auth.signOut();
+        return;
       }
 
       if (staffProfile) {
