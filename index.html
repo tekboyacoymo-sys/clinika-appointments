@@ -965,17 +965,11 @@
       return currentPatient;
     }
 
-    async function renderSession(session) {
-      const loggedIn = Boolean(session);
-      el('authSection').classList.toggle('hidden', loggedIn);
-
-      if (!loggedIn) {
-        currentRole = null;
-        currentPatient = null;
+      async function renderSession(session) {
+      if (!session) {
         el('appView').classList.add('hidden');
         el('patientView').classList.add('hidden');
-        el('adminPanel').classList.add('hidden');
-        el('roleBadge').classList.add('hidden');
+        el('authSection').classList.remove('hidden');
         return;
       }
       
