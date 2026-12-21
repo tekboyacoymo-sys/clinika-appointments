@@ -4,153 +4,187 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Clinika Dapitan — Appointments & Patient Records</title>
-  <style>
+  <!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinika Dapitan — Appointments & Patient Records</title>
+    <style>
     :root {
       --bg: #f1f5f9;
-      --bg-accent: #e0f2fe;
-      --card: #ffffff;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
       --text: #0f172a;
+      --text-secondary: #475569;
       --muted: #64748b;
       --primary: #0f766e;
       --primary-hover: #0d9488;
       --primary-soft: #ccfbf1;
+      --primary-ring: rgba(15, 118, 110, 0.16);
       --danger: #dc2626;
-      --danger-hover: #b91c1c;
       --danger-soft: #fee2e2;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --green: #15803d;
+      --green-soft: #dcfce7;
       --border: #e2e8f0;
       --border-strong: #cbd5e1;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 8px 24px -8px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
-      --radius: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 10px 25px -10px rgba(15, 23, 42, 0.1), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
+      --radius: 16px;
       --radius-sm: 10px;
     }
 
     *, *::before, *::after {
       box-sizing: border-box;
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
       margin: 0;
       min-height: 100vh;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(13, 148, 136, 0.22), transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.18), transparent 38%),
-        radial-gradient(circle at 50% 90%, rgba(15, 118, 110, 0.16), transparent 45%),
-        radial-gradient(rgba(15, 118, 110, 0.10) 1px, transparent 1px),
-        linear-gradient(160deg, #ecfeff 0%, #f1f5f9 55%, #e0f2fe 100%);
-      background-size: auto, auto, auto, 24px 24px, auto;
       color: var(--text);
-      padding: 28px 14px 44px;
+      padding: 20px 16px 48px;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(20, 184, 166, 0.14), transparent 36%),
+        radial-gradient(circle at 90% 12%, rgba(14, 165, 233, 0.12), transparent 34%),
+        linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
       -webkit-font-smoothing: antialiased;
     }
 
     .container {
-      max-width: 980px;
+      max-width: 1120px;
       margin: 0 auto;
       display: grid;
-      gap: 18px;
+      gap: 20px;
     }
 
     .card {
-      background: var(--card);
-      border: 1px solid rgba(226, 232, 240, 0.9);
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 22px 24px;
       box-shadow: var(--shadow-sm);
-      transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
-    .card:hover {
-      box-shadow: var(--shadow-md);
-      border-color: var(--border-strong);
+    .topbar-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 18px 24px;
+      border-left: 4px solid var(--primary);
     }
 
+    .topbar-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .topbar-sub {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .forms-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Auth / Login */
     #authSection {
-      min-height: calc(100vh - 72px);
+      min-height: calc(100vh - 68px);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       gap: 20px;
-      padding: 12px 0;
+      padding: 8px 0;
     }
 
     #loginCard {
       width: 100%;
-      max-width: 920px;
+      max-width: 900px;
       margin: 0 auto;
-      padding: 44px 48px;
-      border-top: 5px solid var(--primary);
+      padding: 40px 44px;
+      border-top: 4px solid var(--primary);
       border-radius: 20px;
-      box-shadow: 0 24px 60px -15px rgba(15, 118, 110, 0.25), 0 6px 18px -4px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 24px 55px -18px rgba(15, 118, 110, 0.22), 0 6px 16px -6px rgba(15, 23, 42, 0.08);
     }
 
     .brand-hero {
       text-align: center;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
     }
 
     .brand-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 16px;
+      padding: 5px 14px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       background: var(--primary-soft);
       color: var(--primary);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .brand-hero h1 {
-      font-size: 2.15rem;
-      margin: 0 0 10px;
-      color: #0f172a;
+      font-size: 2rem;
+      margin: 0 0 8px;
+      color: var(--text);
       letter-spacing: -0.025em;
     }
 
     .brand-hero p {
-      margin: 0;
-      font-size: 15.5px;
+      margin: 0 auto;
+      max-width: 560px;
+      font-size: 14.5px;
       color: var(--muted);
+      line-height: 1.5;
     }
 
     #loginCard .tabs {
-      padding: 6px;
-      margin: 22px 0 24px;
+      padding: 5px;
+      margin: 20px 0 22px;
     }
 
     #loginCard .tabs button {
-      padding: 13px 16px;
-      font-size: 15px;
+      padding: 11px 16px;
+      font-size: 14px;
     }
 
     #loginCard input,
     #loginCard select,
     #loginCard button[type="submit"] {
-      padding: 14px 16px;
-      font-size: 15.5px;
-      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14.5px;
     }
 
     .login-footer {
-      margin-top: 26px;
-      padding-top: 18px;
+      margin-top: 24px;
+      padding-top: 16px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      font-size: 13.5px;
+      font-size: 12.5px;
       color: var(--muted);
     }
 
     .info-strip {
-      max-width: 920px;
+      max-width: 900px;
       width: 100%;
       margin: 0 auto;
       display: grid;
@@ -159,22 +193,22 @@
     }
 
     .info-tile {
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(203, 213, 225, 0.85);
-      border-radius: 16px;
-      padding: 20px 22px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
       box-shadow: var(--shadow-sm);
       display: grid;
-      gap: 6px;
+      gap: 8px;
     }
 
     .info-tile-title {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--primary);
     }
 
@@ -183,41 +217,44 @@
       margin: 0;
       padding: 0;
       display: grid;
-      gap: 5px;
+      gap: 6px;
       font-size: 13px;
+      font-weight: 600;
       color: var(--text);
     }
 
     .info-tile li span {
       display: block;
       font-size: 11.5px;
+      font-weight: 400;
       color: var(--muted);
     }
 
     .info-tile p {
       margin: 0;
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 12.5px;
+      line-height: 1.55;
       color: var(--muted);
     }
 
+    /* Typography */
     h1 {
-      margin: 0 0 6px;
-      font-size: 1.35rem;
-      font-weight: 700;
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text);
     }
 
     h2 {
       margin: 0 0 14px;
-      font-size: 1.05rem;
+      font-size: 0.98rem;
       font-weight: 700;
       letter-spacing: -0.01em;
       color: var(--text);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
 
     h2::before {
@@ -227,27 +264,27 @@
       height: 16px;
       border-radius: 999px;
       background: linear-gradient(180deg, var(--primary), #14b8a6);
+      flex-shrink: 0;
     }
 
-    code {
-      background: #f1f5f9;
-      color: #0f766e;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 0.85em;
+    .section-subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: -6px 0 14px;
     }
 
+    /* Controls */
     input, select, button {
-      padding: 10px 13px;
+      padding: 9.5px 12px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      font-size: 14px;
+      border: 1px solid var(--border-strong);
+      font-size: 13.5px;
       line-height: 1.4;
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, transform 0.08s ease;
     }
 
     input, select {
-      background: #f8fafc;
+      background: var(--surface-subtle);
       color: var(--text);
       width: 100%;
     }
@@ -258,35 +295,35 @@
       outline: none;
       background: #ffffff;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+      box-shadow: 0 0 0 3px var(--primary-ring);
     }
 
     button {
-      background: linear-gradient(180deg, #0d9488 0%, var(--primary) 100%);
+      background: var(--primary);
       color: #ffffff;
-      border: none;
+      border: 1px solid transparent;
       cursor: pointer;
       font-weight: 600;
-      letter-spacing: 0.01em;
-      box-shadow: 0 1px 2px rgba(15, 118, 110, 0.25);
+      box-shadow: 0 1px 2px rgba(15, 118, 110, 0.2);
+      white-space: nowrap;
     }
 
     button:hover {
-      background: linear-gradient(180deg, #14b8a6 0%, var(--primary-hover) 100%);
-      box-shadow: 0 4px 10px -2px rgba(15, 118, 110, 0.35);
+      background: var(--primary-hover);
+      box-shadow: 0 4px 12px -3px rgba(15, 118, 110, 0.35);
     }
 
     button:active { transform: translateY(1px); }
 
     button.secondary {
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
       box-shadow: none;
     }
 
     button.secondary:hover {
-      background: #e2e8f0;
+      background: var(--surface-subtle);
       color: var(--text);
       box-shadow: none;
     }
@@ -304,104 +341,142 @@
       border-color: var(--danger);
     }
 
+    /* Grids */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
       align-items: center;
     }
 
+    #patientForm.grid,
+    #apptForm.grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #patientForm button[type="submit"],
+    #apptForm button[type="submit"] {
+      grid-column: 1 / -1;
+      padding: 10.5px 14px;
+    }
+
     #loginForm.grid {
       grid-template-columns: 1fr 1fr auto;
-      gap: 14px;
+      gap: 12px;
     }
 
     #signupForm.grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* KPI Summary Cards */
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .stat-card {
-      background: #f8fafc;
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 14px 16px;
       display: grid;
-      gap: 4px;
+      gap: 6px;
+    }
+
+    .stat-card.teal {
+      background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);
+      border-color: #99f6e4;
+    }
+
+    .stat-card.amber {
+      background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+      border-color: #fde68a;
+    }
+
+    .stat-card.green {
+      background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+      border-color: #bbf7d0;
     }
 
     .stat-label {
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--muted);
     }
 
     .stat-value {
-      font-size: 1.55rem;
+      font-size: 1.75rem;
       font-weight: 800;
       color: var(--text);
-      line-height: 1.1;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
     }
 
     .stat-card.teal .stat-value { color: var(--primary); }
-    .stat-card.amber .stat-value { color: #b45309; }
-    .stat-card.green .stat-value { color: #15803d; }
+    .stat-card.amber .stat-value { color: var(--amber); }
+    .stat-card.green .stat-value { color: var(--green); }
 
     .doc-slots {
       display: grid;
-      gap: 3px;
+      gap: 4px;
       font-size: 12px;
       color: var(--text);
-      margin-top: 2px;
     }
 
     .doc-slots div {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
     }
 
     .doc-slots span { color: var(--muted); }
 
+    /* Filter Pills */
     .filter-pills {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
       align-items: center;
-      margin-top: 10px;
+      margin: 12px 0 4px;
     }
 
     .filter-pills button {
-      padding: 6px 12px;
-      font-size: 12px;
+      padding: 6px 14px;
+      font-size: 12.5px;
       border-radius: 999px;
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
       box-shadow: none;
     }
 
     .filter-pills button.active {
-      background: linear-gradient(180deg, #0d9488 0%, var(--primary) 100%);
+      background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
     }
 
     .filter-pills input[type="date"] {
       width: auto;
-      padding: 6px 10px;
-      font-size: 12px;
+      padding: 6px 12px;
+      font-size: 12.5px;
       border-radius: 999px;
     }
 
+    /* Tabs */
     .tabs {
       display: flex;
       gap: 6px;
@@ -416,6 +491,7 @@
       flex: 1;
       border-radius: 9px;
       padding: 9px 12px;
+      box-shadow: none;
     }
 
     .tabs button.secondary {
@@ -425,32 +501,33 @@
     }
 
     .tabs button.secondary:hover {
-      background: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.7);
       color: var(--text);
     }
 
+    /* Modern Tables */
     .table-wrap {
       overflow: auto;
-      max-height: 360px;
+      max-height: 380px;
       border: 1px solid var(--border);
       border-radius: 12px;
       margin-top: 12px;
-      background: #ffffff;
+      background: var(--surface);
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
-      scrollbar-color: #94a3b8 #f1f5f9;
+      scrollbar-color: #cbd5e1 #f8fafc;
     }
 
     .table-wrap::-webkit-scrollbar { width: 7px; height: 7px; }
-    .table-wrap::-webkit-scrollbar-track { background: #f8fafc; border-radius: 999px; }
+    .table-wrap::-webkit-scrollbar-track { background: #f8fafc; }
     .table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     .table-wrap::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
     table {
       width: 100%;
-      border-collapse: collapse;
-      margin-top: 0;
-      font-size: 13px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13.5px;
       min-width: 640px;
     }
 
@@ -458,20 +535,26 @@
       position: sticky;
       top: 0;
       background: #f8fafc;
-      color: #475569;
-      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      z-index: 1;
-      box-shadow: inset 0 -1px 0 var(--border);
+      letter-spacing: 0.06em;
+      z-index: 2;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
     }
 
     th, td {
       text-align: left;
-      padding: 10px 12px;
+      padding: 12px 14px;
       border-bottom: 1px solid #f1f5f9;
       vertical-align: middle;
+    }
+
+    tbody tr {
+      transition: background-color 0.12s ease;
     }
 
     tbody tr:hover { background: #f8fafc; }
@@ -482,14 +565,16 @@
       display: flex;
       gap: 6px;
       flex-wrap: nowrap;
+      align-items: center;
     }
 
     .actions button {
-      padding: 6px 10px;
+      padding: 6px 11px;
       font-size: 12px;
       border-radius: 8px;
     }
 
+    /* Badges */
     .badge {
       display: inline-flex;
       align-items: center;
@@ -497,10 +582,9 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       background: #e2e8f0;
       color: #334155;
-      margin-left: 6px;
       vertical-align: middle;
     }
 
@@ -508,18 +592,20 @@
     .badge.patient { background: #dbeafe; color: #1d4ed8; }
 
     .hidden { display: none !important; }
-    #appView:not(.hidden), #patientView:not(.hidden) { display: grid; gap: 18px; }
+    #appView:not(.hidden), #patientView:not(.hidden) { display: grid; gap: 20px; }
 
     .status {
       font-size: 13px;
       color: var(--muted);
       margin-top: 8px;
+      margin-bottom: 0;
     }
 
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.5);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       display: flex;
@@ -530,10 +616,10 @@
     }
 
     .modal-card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 22px;
+      padding: 24px;
       width: 100%;
       max-width: 480px;
       display: grid;
@@ -541,41 +627,34 @@
       box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
     }
 
+    /* Responsive */
+    @media (max-width: 900px) {
+      .forms-split { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar { grid-template-columns: 1fr 1fr; }
+      .toolbar button { grid-column: 1 / -1; }
+    }
+
     @media (max-width: 760px) {
-      #signupForm.grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .info-strip {
-        grid-template-columns: 1fr;
-      }
+      #signupForm.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .info-strip { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 640px) {
-      #authSection {
-        min-height: auto;
-        justify-content: flex-start;
-      }
-      #loginCard {
-        padding: 24px 18px;
-        border-radius: 14px;
-      }
-      .brand-hero h1 {
-        font-size: 1.45rem;
-      }
-      #loginForm.grid {
+      body { padding: 12px 10px 36px; }
+      .card { padding: 16px; border-radius: 14px; }
+      #authSection { min-height: auto; justify-content: flex-start; }
+      #loginCard { padding: 24px 18px; border-radius: 16px; }
+      .brand-hero h1 { font-size: 1.5rem; }
+      #loginForm.grid,
+      #signupForm.grid,
+      #patientForm.grid,
+      #apptForm.grid,
+      .toolbar,
+      .summary-grid {
         grid-template-columns: 1fr;
       }
-      .login-footer {
-        flex-direction: column;
-        text-align: center;
-      }
-    }
-
-    @media (max-width: 600px) {
-      body { padding: 12px 10px 32px; }
-      .card { padding: 16px; border-radius: 12px; }
-      h1 { font-size: 1.2rem; }
-      .grid, #signupForm.grid { grid-template-columns: 1fr; }
+      .login-footer { flex-direction: column; text-align: center; }
     }
   </style>
 </head>
@@ -652,18 +731,20 @@
 
     <!-- Patient Self-Booking Portal -->
     <div id="patientView" class="hidden">
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-        <div>
-          <h1 style="margin:0;">Clinika Dapitan — Patient Portal</h1>
-          <span class="status" id="patientUserLabel"></span>
-          <span class="badge patient">PATIENT</span>
+      <div class="card topbar-card">
+        <div class="topbar-meta">
+          <h1>Clinika Dapitan — Patient Portal</h1>
+          <div class="topbar-sub">
+            <span class="status" id="patientUserLabel" style="margin:0;"></span>
+            <span class="badge patient">PATIENT</span>
+          </div>
         </div>
         <button id="patientLogoutBtn" type="button" class="secondary">Sign Out</button>
       </div>
 
       <div class="card">
         <h2>My Profile</h2>
-        <p id="myProfileInfo" class="status" style="margin-top:0;"></p>
+        <p id="myProfileInfo" class="section-subtitle"></p>
         <form id="patientSelfProfileForm" class="grid hidden">
           <input name="full_name" placeholder="Full Name" required />
           <input name="birth_date" type="date" required />
@@ -716,61 +797,18 @@
 
     <!-- Staff & Admin View -->
     <div id="appView" class="hidden">
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-        <div>
-          <h1 style="margin:0;">Clinika Dapitan Diagnostic Center</h1>
-          <span class="status" id="userLabel"></span>
-          <span id="roleBadge" class="badge hidden"></span>
+      <div class="card topbar-card">
+        <div class="topbar-meta">
+          <h1>Clinika Dapitan Diagnostic Center</h1>
+          <div class="topbar-sub">
+            <span class="status" id="userLabel" style="margin:0;"></span>
+            <span id="roleBadge" class="badge hidden"></span>
+          </div>
         </div>
         <button id="logoutBtn" type="button" class="secondary">Sign Out</button>
       </div>
 
-      <!-- Create Patient -->
-      <div class="card">
-        <h2>Register Patient</h2>
-        <form id="patientForm" class="grid">
-          <input name="full_name" placeholder="Full Name" required />
-          <input name="birth_date" type="date" required />
-          <select name="sex" required>
-            <option value="">Sex</option>
-            <option>Female</option><option>Male</option><option>Other</option>
-          </select>
-          <input name="contact_number" placeholder="Contact Number" required />
-          <input name="philhealth_pin" placeholder="12-digit PhilHealth PIN (optional)" pattern="[0-9]{12}" />
-          <input name="attachment_notes" placeholder="ID / Attachment notes" />
-          <button type="submit">Save Patient</button>
-        </form>
-        <p id="patientMsg" class="status"></p>
-      </div>
-
-      <!-- Book Appointment -->
-      <div class="card">
-        <h2>Book Appointment</h2>
-        <form id="apptForm" class="grid">
-          <select id="patientSelect" name="patient_id" required>
-            <option value="">Select Patient...</option>
-          </select>
-          <select name="doctor_name" required>
-            <option value="">Select Doctor...</option>
-            <option value="Dr. Edeliza L. Castor (OB-GYNE)">Dr. Edeliza L. Castor — OB-GYNE</option>
-            <option value="Dr. Caselyn Jumawan (Family Doctor)">Dr. Caselyn Jumawan — Family Doctor</option>
-            <option value="Dr. Sonia Gador (Pedia)">Dr. Sonia Gador — Pedia</option>
-          </select>
-          <select name="service_type" required>
-            <option>PhilHealth/YAKAP Registration</option>
-            <option>Diagnostic Lab</option>
-            <option>Consultation</option>
-          </select>
-          <input name="appointment_date" type="date" required />
-          <select name="time_slot" class="time-slot-select" required>
-            <option value="">Select Time...</option>
-          </select>
-          <button type="submit">Book Slot</button>
-        </form>
-        <p id="apptMsg" class="status"></p>
-      </div>
-
-      <!-- Appointments Table -->
+      <!-- Appointments Table (Moved up for quick daily workflow) -->
       <div class="card">
         <h2>Upcoming Appointments</h2>
         <div class="summary-grid">
@@ -796,7 +834,7 @@
           </div>
         </div>
 
-        <div class="grid">
+        <div class="toolbar">
           <input id="searchInput" placeholder="Search patient name or PIN..." />
           <select id="doctorFilter">
             <option value="">All Doctors</option>
@@ -824,13 +862,61 @@
         </div>
       </div>
 
+      <!-- Side-by-Side Forms on Desktop -->
+      <div class="forms-split">
+        <!-- Create Patient -->
+        <div class="card">
+          <h2>Register Patient</h2>
+          <form id="patientForm" class="grid">
+            <input name="full_name" placeholder="Full Name" required />
+            <input name="birth_date" type="date" required />
+            <select name="sex" required>
+              <option value="">Sex</option>
+              <option>Female</option><option>Male</option><option>Other</option>
+            </select>
+            <input name="contact_number" placeholder="Contact Number" required />
+            <input name="philhealth_pin" placeholder="12-digit PhilHealth PIN (optional)" pattern="[0-9]{12}" />
+            <input name="attachment_notes" placeholder="ID / Attachment notes" />
+            <button type="submit">Save Patient</button>
+          </form>
+          <p id="patientMsg" class="status"></p>
+        </div>
+
+        <!-- Book Appointment -->
+        <div class="card">
+          <h2>Book Appointment</h2>
+          <form id="apptForm" class="grid">
+            <select id="patientSelect" name="patient_id" required>
+              <option value="">Select Patient...</option>
+            </select>
+            <select name="doctor_name" required>
+              <option value="">Select Doctor...</option>
+              <option value="Dr. Edeliza L. Castor (OB-GYNE)">Dr. Edeliza L. Castor — OB-GYNE</option>
+              <option value="Dr. Caselyn Jumawan (Family Doctor)">Dr. Caselyn Jumawan — Family Doctor</option>
+              <option value="Dr. Sonia Gador (Pedia)">Dr. Sonia Gador — Pedia</option>
+            </select>
+            <select name="service_type" required>
+              <option>PhilHealth/YAKAP Registration</option>
+              <option>Diagnostic Lab</option>
+              <option>Consultation</option>
+            </select>
+            <input name="appointment_date" type="date" required />
+            <select name="time_slot" class="time-slot-select" required style="grid-column: 1 / -1;">
+              <option value="">Select Time...</option>
+            </select>
+            <button type="submit">Book Slot</button>
+          </form>
+          <p id="apptMsg" class="status"></p>
+        </div>
+      </div>
+
       <!-- Registered Patients (Edit / Archive) -->
       <div class="card">
         <h2>Registered Patients</h2>
-        <div class="grid">
+        <div class="grid" style="max-width: 420px;">
           <input id="patientSearchInput" placeholder="Search name, contact, or PIN..." />
         </div>
-        <div class="table-wrap" style="max-height: 280px;">
+        <div class="table-wrap" style="max-height: 300px;">
           <table>
             <thead>
               <tr><th>Full Name</th><th>Contact</th><th>PhilHealth PIN</th><th>Action</th></tr>
@@ -843,9 +929,9 @@
       <!-- Admin-Only Panel -->
       <div id="adminPanel" class="card hidden">
         <h2>Admin Panel — Staff Profiles</h2>
-        <p class="status" style="margin-top:0;">Visible only to <strong>admin</strong> accounts. Create new staff or admin logins directly below.</p>
+        <p class="section-subtitle">Visible only to <strong>admin</strong> accounts. Create new staff or admin logins directly below.</p>
 
-        <form id="createStaffForm" class="grid" style="margin-bottom: 14px;">
+        <form id="createStaffForm" class="grid" style="margin-bottom: 12px;">
           <input name="full_name" placeholder="Staff Full Name (e.g. Joy)" required />
           <input name="email" type="email" placeholder="Staff Email" required />
           <input name="password" type="password" placeholder="Password (min 6 chars)" minlength="6" required />
@@ -857,7 +943,7 @@
         </form>
         <p id="createStaffMsg" class="status" style="margin-top:0;"></p>
 
-        <div class="table-wrap" style="max-height: 240px;">
+        <div class="table-wrap" style="max-height: 260px;">
           <table>
             <thead>
               <tr><th>Full Name</th><th>Role</th><th>Status</th><th>Action</th></tr>
@@ -893,6 +979,677 @@
     </div>
   </div>
 
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const el = (id) => document.getElementById(id);
+    window.addEventListener('error', (e) => {
+      if (el('authMsg')) el('authMsg').textContent = `Script error: ${e.message}`;
+    });
+
+    const SUPABASE_URL = 'https://haezicyuwopuxeamlfjm.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_-gbNXWShVbd_SlCEsG6Umg_DbXOo5YU';
+    const EDGE_FUNCTION_SLUG = 'bright-api';
+
+    let sb = null;
+    let currentRole = null;
+    let currentPatient = null;
+    let allPatients = [];
+    let apptChannel = null;
+    let activeDateMode = 'today';
+
+    try {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    } catch (err) {
+      el('authMsg').textContent = `Init error: ${err.message}`;
+    }
+
+    function populateTimeSlots() {
+      const slots = [
+        '08:00 AM', '08:30 AM', '09:00 AM', '09:30 AM',
+        '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
+        '01:00 PM', '01:30 PM', '02:00 PM', '02:30 PM',
+        '03:00 PM', '03:30 PM', '04:00 PM', '04:30 PM', '05:00 PM'
+      ];
+      document.querySelectorAll('.time-slot-select').forEach((select) => {
+        select.innerHTML =
+          '<option value="">Select Time...</option>' +
+          slots.map(t => `<option value="${t}">${t}</option>`).join('');
+      });
+    }
+    populateTimeSlots();
+
+    function showAuthTab(mode) {
+      const isLogin = mode === 'login';
+      el('loginForm').classList.toggle('hidden', !isLogin);
+      el('signupForm').classList.toggle('hidden', isLogin);
+      el('tabLogin').className = isLogin ? '' : 'secondary';
+      el('tabSignup').className = isLogin ? 'secondary' : '';
+      el('authMsg').textContent = '';
+    }
+    el('tabLogin').addEventListener('click', () => showAuthTab('login'));
+    el('tabSignup').addEventListener('click', () => showAuthTab('signup'));
+
+   async function loadStaffProfile(userId) {
+      const { data, error } = await sb
+        .from('staff_profiles')
+        .select('full_name, role, active')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (error || !data) return null;
+      return data;
+    }
+
+    async function loadMyPatientProfile(userId) {
+      const { data } = await sb
+        .from('patients')
+        .select('*')
+        .eq('user_id', userId)
+        .maybeSingle();
+      currentPatient = data || null;
+      return currentPatient;
+    }
+
+      async function renderSession(session) {
+      if (!session) {
+        el('appView').classList.add('hidden');
+        el('patientView').classList.add('hidden');
+        el('authSection').classList.remove('hidden');
+        return;
+      }
+        const staffProfile = await loadStaffProfile(session.user.id);
+      
+      if (staffProfile && !staffProfile.active) {
+        await sb.auth.signOut();
+        const msg = 'This staff account has been deactivated. Please contact the clinic administrator.';
+        el('authMsg').textContent = msg;
+        el('authMsg').style.color = '#dc2626';
+        el('authMsg').style.fontWeight = '600';
+        el('appView').classList.add('hidden');
+        el('patientView').classList.add('hidden');
+        el('authSection').classList.remove('hidden');    
+        return;
+      }
+
+      if (staffProfile) {
+        currentRole = staffProfile.role;
+        const isAdmin = currentRole === 'admin';
+        el('patientView').classList.add('hidden');
+        el('authSection').classList.add('hidden');
+        el('appView').classList.remove('hidden');
+        el('userLabel').textContent = `Signed in as ${staffProfile.full_name} (${session.user.email})`;
+        const roleBadge = el('roleBadge');
+        roleBadge.textContent = currentRole.toUpperCase();
+        roleBadge.className = `badge ${isAdmin ? 'admin' : ''}`;
+        el('adminPanel').classList.toggle('hidden', !isAdmin);
+
+        await Promise.all([
+          loadPatients(),
+          loadAppointments(),
+          isAdmin ? loadStaffProfiles() : Promise.resolve()
+        ]);
+      } else {
+        currentRole = 'patient';
+        el('appView').classList.add('hidden');
+        el('patientView').classList.remove('hidden');
+        el('patientUserLabel').textContent = `Signed in as ${session.user.email}`;
+
+        const p = await loadMyPatientProfile(session.user.id);
+        if (p) {
+          el('myProfileInfo').textContent = `${p.full_name} · ${p.contact_number}${p.philhealth_pin ? ` · PhilHealth PIN: ${p.philhealth_pin}` : ''}`;
+          el('patientSelfProfileForm').classList.add('hidden');
+        } else {
+          el('myProfileInfo').textContent = 'Please complete your profile before booking an appointment.';
+          el('patientSelfProfileForm').classList.remove('hidden');
+        }
+        await loadMyAppointments();
+      }
+    }
+
+    el('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sb) {
+        el('authMsg').textContent = 'Supabase client failed to initialize.';
+        return;
+      }
+el('authMsg').style.color = '';
+el('authMsg').style.fontWeight = '';
+el('authMsg').textContent = 'Signing in...';
+try {
+  const { data, error } = await sb.auth.signInWithPassword({
+    email: el('loginEmail').value.trim(),
+    password: el('loginPassword').value
+  });
+  if (error) {
+    if (error.message.toLowerCase().includes('banned')) {
+      el('authMsg').textContent = 'This account has been deactivated. Please contact the clinic administrator.';
+      el('authMsg').style.color = '#dc2626';
+      el('authMsg').style.fontWeight = '600';
+    } else {
+      el('authMsg').textContent = 'Login error: ' + error.message;
+      el('authMsg').style.color = '';
+      el('authMsg').style.fontWeight = '';
+    }
+    return;
+  }
+  el('authMsg').textContent = 'Signed in!';
+  await renderSession(data.session);
+  el('authMsg').textContent = '';
+} catch (err) {
+  el('authMsg').textContent = `Login error: ${err.message}`;
+}
+});
+
+    el('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sb) return;
+      const form = Object.fromEntries(new FormData(e.target).entries());
+      el('authMsg').textContent = 'Creating account...';
+      try {
+        const { data, error } = await sb.auth.signUp({
+          email: form.email.trim(),
+          password: form.password
+        });
+        if (error) {
+          el('authMsg').textContent = error.message;
+          return;
+        }
+        if (data.session && data.user) {
+          const { error: pErr } = await sb.from('patients').insert({
+            user_id: data.user.id,
+            full_name: form.full_name.trim(),
+            birth_date: form.birth_date,
+            sex: form.sex,
+            contact_number: form.contact_number.trim(),
+            philhealth_pin: form.philhealth_pin || null
+          });
+          if (pErr) {
+            el('authMsg').textContent = `Account created, but profile error: ${pErr.message}`;
+            return;
+          }
+          e.target.reset();
+          el('authMsg').textContent = '';
+          await renderSession(data.session);
+        } else {
+          el('authMsg').textContent = 'Account created! Please check your email to confirm, then sign in.';
+          showAuthTab('login');
+        }
+      } catch (err) {
+        el('authMsg').textContent = `Sign-up error: ${err.message}`;
+      }
+    });
+
+    const handleLogout = async () => {
+      if (!sb) return;
+      await sb.auth.signOut();
+      await renderSession(null);
+    };
+    el('logoutBtn').addEventListener('click', handleLogout);
+    el('patientLogoutBtn').addEventListener('click', handleLogout);
+
+    el('patientSelfProfileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      payload.user_id = session.user.id;
+      if (!payload.philhealth_pin) payload.philhealth_pin = null;
+
+      const { error } = await sb.from('patients').insert(payload).select().single();
+      el('selfProfileMsg').textContent = error ? `Error: ${error.message}` : 'Profile saved!';
+      if (!error) await renderSession(session);
+    });
+
+    el('patientApptForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentPatient) {
+        el('patientApptMsg').textContent = 'Please complete your profile above first.';
+        return;
+      }
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      payload.patient_id = currentPatient.id;
+
+      const { error } = await sb.from('appointments').insert(payload).select().single();
+      el('patientApptMsg').textContent = error
+        ? (error.code === '23505' ? 'That doctor is already booked for this date and time slot.' : `Error: ${error.message}`)
+        : 'Appointment booked!';
+      if (!error) {
+        e.target.reset();
+        loadMyAppointments();
+      }
+    });
+
+    async function loadMyAppointments() {
+      if (!currentPatient) {
+        el('myApptBody').innerHTML = '';
+        return;
+      }
+      const { data, error } = await sb
+        .from('appointments')
+        .select('appointment_date, time_slot, service_type, doctor_name, status')
+        .eq('patient_id', currentPatient.id)
+        .order('appointment_date', { ascending: true });
+      if (error) return console.error(error);
+
+      el('myApptBody').innerHTML = data.map(a => `
+        <tr>
+          <td class="nowrap">${a.appointment_date} · ${a.time_slot}</td>
+          <td>${a.service_type}</td>
+          <td>${a.doctor_name}</td>
+          <td class="nowrap">${a.status}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="status">No appointments yet.</td></tr>';
+    }
+
+    async function loadPatients() {
+      const { data, error } = await sb
+        .from('patients')
+        .select('*')
+        .eq('archived', false)
+        .order('full_name');
+      if (error) return console.error(error);
+
+      allPatients = data || [];
+
+      el('patientSelect').innerHTML =
+        '<option value="">Select Patient...</option>' +
+        allPatients.map(p => `<option value="${p.id}">${p.full_name}${p.philhealth_pin ? ` (${p.philhealth_pin})` : ''}</option>`).join('');
+
+      renderPatientsTable();
+    }
+
+    function renderPatientsTable() {
+      const q = (el('patientSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = q
+        ? allPatients.filter(p =>
+            (p.full_name || '').toLowerCase().includes(q) ||
+            (p.contact_number || '').toLowerCase().includes(q) ||
+            (p.philhealth_pin || '').includes(q)
+          )
+        : allPatients;
+
+      el('patientsBody').innerHTML = filtered.map(p => `
+        <tr>
+          <td>${p.full_name}</td>
+          <td class="nowrap">${p.contact_number || ''}</td>
+          <td class="nowrap">${p.philhealth_pin || '—'}</td>
+          <td class="actions nowrap">
+            <button class="secondary" onclick="openEditPatient('${p.id}')">Edit</button>
+            <button class="danger" onclick="archivePatient('${p.id}')">Archive</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="status">No patients found.</td></tr>';
+    }
+
+    window.openEditPatient = (id) => {
+      const p = allPatients.find(item => item.id === id);
+      if (!p) return;
+      const form = el('editPatientForm');
+      form.id.value = p.id;
+      form.full_name.value = p.full_name || '';
+      form.birth_date.value = p.birth_date || '';
+      form.sex.value = p.sex || '';
+      form.contact_number.value = p.contact_number || '';
+      form.philhealth_pin.value = p.philhealth_pin || '';
+      form.attachment_notes.value = p.attachment_notes || '';
+      el('editPatientMsg').textContent = '';
+      el('editPatientModal').classList.remove('hidden');
+    };
+
+    window.archivePatient = async (id) => {
+      if (!confirm('Archive this patient record? It will be hidden from the booking dropdown.')) return;
+      const { error } = await sb
+        .from('patients')
+        .update({ archived: true })
+        .eq('id', id);
+      if (error) return alert(error.message);
+      await loadPatients();
+    };
+
+    el('cancelEditPatient').addEventListener('click', () => {
+      el('editPatientModal').classList.add('hidden');
+    });
+
+    el('editPatientForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(e.target).entries());
+      const patientId = formData.id;
+      delete formData.id;
+      if (!formData.philhealth_pin) formData.philhealth_pin = null;
+
+      const { error } = await sb
+        .from('patients')
+        .update(formData)
+        .eq('id', patientId);
+
+      if (error) {
+        el('editPatientMsg').textContent = `Error: ${error.message}`;
+        return;
+      }
+
+      el('editPatientModal').classList.add('hidden');
+      await Promise.all([loadPatients(), loadAppointments()]);
+    });
+
+    el('patientSearchInput').addEventListener('input', renderPatientsTable);
+
+    async function loadStaffProfiles() {
+      const { data: { session } } = await sb.auth.getSession();
+      const myId = session?.user?.id;
+
+      const { data, error } = await sb
+        .from('staff_profiles')
+        .select('id, full_name, role, active')
+        .order('role', { ascending: true })
+        .order('full_name', { ascending: true });
+
+      if (error) return console.error(error);
+
+      el('staffBody').innerHTML = data.map(s => `
+        <tr>
+          <td>${s.full_name}</td>
+          <td><span class="badge ${s.role === 'admin' ? 'admin' : ''}">${s.role}</span></td>
+          <td class="nowrap">${s.active ? 'Active' : 'Inactive'}</td>
+          <td class="actions nowrap">
+            ${s.id === myId
+              ? '<span class="status">You</span>'
+              : `<button class="${s.active ? 'danger' : 'secondary'}" onclick="toggleStaffActive('${s.id}', ${!s.active})">${s.active ? 'Deactivate' : 'Reactivate'}</button>`
+            }
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.toggleStaffActive = async (id, makeActive) => {
+      const actionLabel = makeActive ? 'reactivate' : 'deactivate';
+      if (!confirm(`Are you sure you want to ${actionLabel} this staff account?`)) return;
+
+      const { error } = await sb
+        .from('staff_profiles')
+        .update({ active: makeActive })
+        .eq('id', id);
+
+      if (error) return alert(`Error: ${error.message}`);
+      await loadStaffProfiles();
+    };
+
+    function getDateISO(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getTodayISO() {
+      return getDateISO(0);
+    }
+
+    function setActiveDatePill(mode) {
+      activeDateMode = mode;
+      document.querySelectorAll('#dateFilterPills button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.dateMode === mode);
+      });
+      if (mode !== 'custom') {
+        el('customDateFilter').value = '';
+      }
+      loadAppointments();
+    }
+
+    function updateTodaySummary(allRows) {
+      const today = getTodayISO();
+      const todaysRows = (allRows || []).filter(a => a.appointment_date === today);
+      const totalSlotsPerDoctor = 17;
+
+      const totalBooked = todaysRows.length;
+      const pending = todaysRows.filter(a => (a.status || 'Pending').toLowerCase() === 'pending').length;
+      const completed = todaysRows.filter(a => (a.status || '').toLowerCase() === 'completed').length;
+
+      el('statTotalToday').textContent = totalBooked;
+      el('statPendingToday').textContent = pending;
+      el('statCompletedToday').textContent = completed;
+
+      const doctors = [
+        { key: 'Dr. Edeliza L. Castor (OB-GYNE)', label: 'Dr. Castor' },
+        { key: 'Dr. Caselyn Jumawan (Family Doctor)', label: 'Dr. Jumawan' },
+        { key: 'Dr. Sonia Gador (Pedia)', label: 'Dr. Gador' }
+      ];
+
+      el('statSlotsRemaining').innerHTML = doctors.map(doc => {
+        const used = todaysRows.filter(
+          a => a.doctor_name === doc.key && (a.status || '').toLowerCase() !== 'cancelled'
+        ).length;
+        const left = Math.max(0, totalSlotsPerDoctor - used);
+        return `<div><span>${doc.label}</span><strong>${left} left</strong></div>`;
+      }).join('');
+    }
+
+    async function loadAppointments() {
+      let query = sb
+        .from('appointments')
+        .select('id, appointment_date, time_slot, service_type, doctor_name, status, patients(full_name, philhealth_pin)')
+        .order('appointment_date', { ascending: true });
+
+      const doctor = el('doctorFilter').value;
+      if (doctor) query = query.eq('doctor_name', doctor);
+
+      const { data, error } = await query;
+      if (error) return console.error(error);
+
+      updateTodaySummary(data);
+
+      const q = el('searchInput').value.trim().toLowerCase();
+      const filtered = q
+        ? data.filter(a =>
+            (a.patients?.full_name || '').toLowerCase().includes(q) ||
+            (a.patients?.philhealth_pin || '').includes(q)
+          )
+        : data;
+
+      let targetDate = null;
+      if (activeDateMode === 'today') targetDate = getDateISO(0);
+      else if (activeDateMode === 'tomorrow') targetDate = getDateISO(1);
+      else if (activeDateMode === 'custom' && el('customDateFilter').value) {
+        targetDate = el('customDateFilter').value;
+      }
+
+      const dateFiltered = targetDate
+        ? filtered.filter(a => a.appointment_date === targetDate)
+        : filtered;
+
+      const isAdmin = currentRole === 'admin';
+
+      el('apptBody').innerHTML = dateFiltered.map(a => `
+        <tr>
+          <td class="nowrap">${a.appointment_date} · ${a.time_slot}</td>
+          <td>${a.patients?.full_name || 'Unknown'}</td>
+          <td>${a.service_type}</td>
+          <td>${a.doctor_name}</td>
+          <td class="nowrap">${a.status}</td>
+          <td class="actions nowrap">
+            <button class="secondary" onclick="updateStatus('${a.id}', 'Completed')">Complete</button>
+            ${isAdmin ? `<button class="danger" onclick="deleteAppointment('${a.id}')">Delete</button>` : ''}
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="status">No appointments for this filter.</td></tr>';
+    }
+
+    window.updateStatus = async (id, status) => {
+      const { error } = await sb
+        .from('appointments')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('id', id);
+      if (error) return alert(error.message);
+      loadAppointments();
+    };
+
+    window.deleteAppointment = async (id) => {
+      if (!confirm('Permanently delete this appointment?')) return;
+      const { error } = await sb
+        .from('appointments')
+        .delete()
+        .eq('id', id);
+      if (error) return alert(error.message);
+      loadAppointments();
+    };
+
+    el('patientForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      if (!payload.philhealth_pin) payload.philhealth_pin = null;
+
+      const { error } = await sb.from('patients').insert(payload).select().single();
+      el('patientMsg').textContent = error ? `Error: ${error.message}` : 'Patient saved.';
+      if (!error) {
+        e.target.reset();
+        loadPatients();
+      }
+    });
+
+    el('apptForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      const { error } = await sb.from('appointments').insert(payload).select().single();
+      el('apptMsg').textContent = error
+        ? (error.code === '23505' ? 'That doctor is already booked for this date and time slot.' : `Error: ${error.message}`)
+        : 'Appointment booked.';
+      if (!error) {
+        e.target.reset();
+        loadAppointments();
+      }
+    });
+
+    el('refreshBtn').addEventListener('click', loadAppointments);
+    el('doctorFilter').addEventListener('change', loadAppointments);
+    el('searchInput').addEventListener('input', loadAppointments);
+
+    document.querySelectorAll('#dateFilterPills button').forEach(btn => {
+      btn.addEventListener('click', () => setActiveDatePill(btn.dataset.dateMode));
+    });
+    el('customDateFilter').addEventListener('change', () => {
+      if (el('customDateFilter').value) {
+        setActiveDatePill('custom');
+      } else {
+        setActiveDatePill('all');
+      }
+    });
+
+    function subscribeRealtime() {
+      if (!sb || apptChannel) return;
+
+      apptChannel = sb
+        .channel('appointments-live')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'appointments' },
+          () => {
+            if (currentRole === 'patient') {
+              loadMyAppointments();
+            } else if (currentRole === 'staff' || currentRole === 'admin') {
+              loadAppointments();
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    async function readFunctionError(error) {
+      let status = error?.context?.status ?? 'err';
+      let detail = error?.message || 'Unknown Edge Function error';
+
+      if (error?.context) {
+        try {
+          const clone = error.context.clone();
+          const text = await clone.text();
+          if (text) {
+            try {
+              const parsed = JSON.parse(text);
+              detail = parsed?.error || parsed?.detail || parsed?.message || text;
+            } catch {
+              detail = text;
+            }
+          }
+        } catch {
+          // Keep default error.message
+        }
+      }
+
+      return `Error (${status}): ${detail}`;
+    }
+
+    el('createStaffForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sb) return;
+      const msg = el('createStaffMsg');
+      msg.textContent = 'Creating staff account...';
+
+      const form = Object.fromEntries(new FormData(e.target).entries());
+
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        const headers = session?.access_token
+          ? { Authorization: `Bearer ${session.access_token}` }
+          : undefined;
+
+        const { data, error } = await sb.functions.invoke(EDGE_FUNCTION_SLUG, {
+          headers,
+          body: {
+            full_name: form.full_name,
+            email: form.email,
+            password: form.password,
+            role: form.role
+          }
+        });
+
+        if (error) {
+          msg.textContent = await readFunctionError(error);
+          return;
+        }
+        if (data?.error) {
+          msg.textContent = `Error: ${data.error}`;
+          return;
+        }
+
+        msg.textContent = `Created ${data.role} account for ${data.full_name}! They can sign in now.`;
+        e.target.reset();
+        await loadStaffProfiles();
+      } catch (err) {
+        msg.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    if (sb) {
+      let authBooted = false;
+      sb.auth.getSession()
+        .then(({ data, error }) => {
+          authBooted = true;
+          if (error) {
+            el('authMsg').textContent = `Session error: ${error.message}`;
+            return;
+          }
+          return renderSession(data.session);
+        })
+        .catch((err) => {
+          authBooted = true;
+          el('authMsg').textContent = `Session load failed: ${err?.message || err}`;
+        });
+
+      sb.auth.onAuthStateChange((event, session) => {
+        if (!authBooted && event === 'INITIAL_SESSION') return;
+        if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED') {
+          renderSession(session).catch((err) => {
+            el('authMsg').textContent = `Render error: ${err?.message || err}`;
+          });
+        }
+      });
+
+      subscribeRealtime();
+    }
+  </script>
+</body>
+</html>
   <!-- Supabase JS v2 CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
