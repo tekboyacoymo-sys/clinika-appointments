@@ -1029,31 +1029,31 @@
       }
 el('authMsg').style.color = '';
 el('authMsg').style.fontWeight = '';
-    el('authMsg').textContent = 'Signing in...';
-        const { data, error } = await sb.auth.signInWithPassword({
-          email: el('loginEmail').value.trim(),
-          password: el('loginPassword').value
-        });
-       if (error) {
-  if (error.message.toLowerCase().includes('banned')) {
-    el('authMsg').textContent = 'This account has been deactivated. Please contact the clinic administrator.';
-    el('authMsg').style.color = '#dc2626';
-    el('authMsg').style.fontWeight = '600';
-  } else {
-    el('authMsg').textContent = 'Login error: ' + error.message;
-    el('authMsg').style.color = '';
-    el('authMsg').style.fontWeight = '';
+el('authMsg').textContent = 'Signing in...';
+try {
+  const { data, error } = await sb.auth.signInWithPassword({
+    email: el('loginEmail').value.trim(),
+    password: el('loginPassword').value
+  });
+  if (error) {
+    if (error.message.toLowerCase().includes('banned')) {
+      el('authMsg').textContent = 'This account has been deactivated. Please contact the clinic administrator.';
+      el('authMsg').style.color = '#dc2626';
+      el('authMsg').style.fontWeight = '600';
+    } else {
+      el('authMsg').textContent = 'Login error: ' + error.message;
+      el('authMsg').style.color = '';
+      el('authMsg').style.fontWeight = '';
+    }
+    return;
   }
-  return;
+  el('authMsg').textContent = 'Signed in!';
+  await renderSession(data.session);
+  el('authMsg').textContent = '';
+} catch (err) {
+  el('authMsg').textContent = `Login error: ${err.message}`;
 }
-        }
-        el('authMsg').textContent = 'Signed in, loading profile...';
-        await renderSession(data.session);
-        el('authMsg').textContent = '';
-      } catch (err) {
-        el('authMsg').textContent = `Login error: ${err?.message || err}`;
-      }
-    });
+});
 
     el('signupForm').addEventListener('submit', async (e) => {
       e.preventDefault();
