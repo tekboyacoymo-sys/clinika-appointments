@@ -860,7 +860,7 @@
         <div class="table-wrap" style="max-height: 240px;">
           <table>
             <thead>
-              <tr><th>Full Name</th><th>Role</th><th>Status</th></tr>
+              <tr><th>Full Name</th><th>Role</th><th>Status</th><th>Action</th></tr>
             </thead>
             <tbody id="staffBody"></tbody>
           </table>
@@ -1234,9 +1234,12 @@
     el('patientSearchInput').addEventListener('input', renderPatientsTable);
 
     async function loadStaffProfiles() {
+      const { data: { session } } = await sb.auth.getSession();
+      const myId = session?.user?.id;
+
       const { data, error } = await sb
         .from('staff_profiles')
-        .select('full_name, role, active')
+        .select('id, full_name, role, active')
         .order('role', { ascending: true })
         .order('full_name', { ascending: true });
 
@@ -1247,9 +1250,28 @@
           <td>${s.full_name}</td>
           <td><span class="badge ${s.role === 'admin' ? 'admin' : ''}">${s.role}</span></td>
           <td class="nowrap">${s.active ? 'Active' : 'Inactive'}</td>
+          <td class="actions nowrap">
+            ${s.id === myId
+              ? '<span class="status">You</span>'
+              : `<button class="${s.active ? 'danger' : 'secondary'}" onclick="toggleStaffActive('${s.id}', ${!s.active})">${s.active ? 'Deactivate' : 'Reactivate'}</button>`
+            }
+          </td>
         </tr>
       `).join('');
     }
+
+    window.toggleStaffActive = async (id, makeActive) => {
+      const actionLabel = makeActive ? 'reactivate' : 'deactivate';
+      if (!confirm(`Are you sure you want to ${actionLabel} this staff account?`)) return;
+
+      const { error } = await sb
+        .from('staff_profiles')
+        .update({ active: makeActive })
+        .eq('id', id);
+
+      if (error) return alert(`Error: ${error.message}`);
+      await loadStaffProfiles();
+    };
 
     function getDateISO(offsetDays = 0) {
       const d = new Date();
@@ -1497,32 +1519,32 @@
       }
     });
 
-  if (sb) {
-  let authBooted = false;
-  sb.auth.getSession()
-    .then(({ data, error }) => {
-      authBooted = true;
-      if (error) {
-        el('authMsg').textContent = `Session error: ${error.message}`;
-        return;
-      }
-      return renderSession(data.session);
-    })
-    .catch((err) => {
-      authBooted = true;
-      el('authMsg').textContent = `Session load failed: ${err?.message || err}`;
-    });
+    if (sb) {
+      let authBooted = false;
+      sb.auth.getSession()
+        .then(({ data, error }) => {
+          authBooted = true;
+          if (error) {
+            el('authMsg').textContent = `Session error: ${error.message}`;
+            return;
+          }
+          return renderSession(data.session);
+        })
+        .catch((err) => {
+          authBooted = true;
+          el('authMsg').textContent = `Session load failed: ${err?.message || err}`;
+        });
 
-  sb.auth.onAuthStateChange((event, session) => {
-    if (!authBooted && event === 'INITIAL_SESSION') return;
-    if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED') {
-      renderSession(session).catch((err) => {
-        el('authMsg').textContent = `Render error: ${err?.message || err}`;
+      sb.auth.onAuthStateChange((event, session) => {
+        if (!authBooted && event === 'INITIAL_SESSION') return;
+        if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED') {
+          renderSession(session).catch((err) => {
+            el('authMsg').textContent = `Render error: ${err?.message || err}`;
+          });
+        }
       });
-    }
-  });
 
-  subscribeRealtime();
+      subscribeRealtime();
     }
   </script>
 </body>
