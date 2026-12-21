@@ -1478,11 +1478,17 @@
   </script>
 </body>
 </html>
-    if (sb) {
-      sb.auth.getSession().then(({ data }) => renderSession(data.session));
-      sb.auth.onAuthStateChange((_event, session) => renderSession(session));
+if (sb) {
+      let authBooted = false;
+      sb.auth.getSession().then(({ data }) => {
+        authBooted = true;
+        renderSession(data.session);
+      });
+      sb.auth.onAuthStateChange((event, session) => {
+        if (!authBooted && event === 'INITIAL_SESSION') return;
+        if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED') {
+          renderSession(session);
+        }
+      });
       subscribeRealtime();
     }
-  </script>
-</body>
-</html>
