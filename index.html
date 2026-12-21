@@ -119,6 +119,59 @@
       color: var(--muted);
     }
 
+    /* Below-card Info Strip */
+    .info-strip {
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .info-tile {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 6px;
+    }
+
+    .info-tile-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    .info-tile ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .info-tile li span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .info-tile p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
     h1 {
       margin: 0 0 6px;
       font-size: 1.35rem;
@@ -465,6 +518,9 @@
       #signupForm.grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+      .info-strip {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 640px) {
@@ -492,45 +548,71 @@
 <body>
   <div class="container">
     <!-- Auth View -->
-    <div id="loginCard" class="card">
-      <div class="brand-hero">
-        <span class="brand-pill">Dapitan City · Zamboanga del Norte</span>
-        <h1>Clinika Dapitan Diagnostic Center</h1>
-        <p>Online Appointment Booking &amp; Patient Records Portal — fast, secure scheduling for patients and clinic staff.</p>
+    <div id="authSection" style="display:grid; gap:14px;">
+      <div id="loginCard" class="card">
+        <div class="brand-hero">
+          <span class="brand-pill">Dapitan City · Zamboanga del Norte</span>
+          <h1>Clinika Dapitan Diagnostic Center</h1>
+          <p>Online Appointment Booking &amp; Patient Records Portal — fast, secure scheduling for patients and clinic staff.</p>
+        </div>
+
+        <div class="tabs">
+          <button id="tabLogin" type="button">Sign In</button>
+          <button id="tabSignup" type="button" class="secondary">Create Patient Account</button>
+        </div>
+
+        <!-- Sign In Form -->
+        <form id="loginForm" class="grid">
+          <input id="loginEmail" type="email" placeholder="Email address" required />
+          <input id="loginPassword" type="password" placeholder="Password" required />
+          <button type="submit">Sign In</button>
+        </form>
+
+        <!-- Patient Sign Up Form -->
+        <form id="signupForm" class="grid hidden">
+          <input name="full_name" placeholder="Full Name" required />
+          <input name="birth_date" type="date" required />
+          <select name="sex" required>
+            <option value="">Sex</option>
+            <option>Female</option><option>Male</option><option>Other</option>
+          </select>
+          <input name="contact_number" placeholder="Contact Number" required />
+          <input name="philhealth_pin" placeholder="12-digit PhilHealth PIN (optional)" pattern="[0-9]{12}" />
+          <input name="email" type="email" placeholder="Email address" required />
+          <input name="password" type="password" placeholder="Create password (min 6 chars)" minlength="6" required />
+          <button type="submit">Create Account</button>
+        </form>
+
+        <p id="authMsg" class="status"></p>
+
+        <div class="login-footer">
+          <span><strong>Services:</strong> OB-GYNE · Family Medicine · Pediatrics · Diagnostic Lab · PhilHealth/YAKAP</span>
+          <span><strong>Hours:</strong> Mon–Sat, 8:00 AM – 5:00 PM</span>
+        </div>
       </div>
 
-      <div class="tabs">
-        <button id="tabLogin" type="button">Sign In</button>
-        <button id="tabSignup" type="button" class="secondary">Create Patient Account</button>
-      </div>
-
-      <!-- Sign In Form -->
-      <form id="loginForm" class="grid">
-        <input id="loginEmail" type="email" placeholder="Email address" required />
-        <input id="loginPassword" type="password" placeholder="Password" required />
-        <button type="submit">Sign In</button>
-      </form>
-
-      <!-- Patient Sign Up Form -->
-      <form id="signupForm" class="grid hidden">
-        <input name="full_name" placeholder="Full Name" required />
-        <input name="birth_date" type="date" required />
-        <select name="sex" required>
-          <option value="">Sex</option>
-          <option>Female</option><option>Male</option><option>Other</option>
-        </select>
-        <input name="contact_number" placeholder="Contact Number" required />
-        <input name="philhealth_pin" placeholder="12-digit PhilHealth PIN (optional)" pattern="[0-9]{12}" />
-        <input name="email" type="email" placeholder="Email address" required />
-        <input name="password" type="password" placeholder="Create password (min 6 chars)" minlength="6" required />
-        <button type="submit">Create Account</button>
-      </form>
-
-      <p id="authMsg" class="status"></p>
-
-      <div class="login-footer">
-        <span><strong>Services:</strong> OB-GYNE · Family Medicine · Pediatrics · Diagnostic Lab · PhilHealth/YAKAP</span>
-        <span><strong>Hours:</strong> Mon–Sat, 8:00 AM – 5:00 PM</span>
+      <!-- Info Strip Filling the Lower Landing Space -->
+      <div class="info-strip">
+        <div class="info-tile">
+          <div class="info-tile-title">Attending Physicians</div>
+          <ul>
+            <li>Dr. Edeliza L. Castor <span>OB-GYNE</span></li>
+            <li>Dr. Caselyn Jumawan <span>Family Doctor</span></li>
+            <li>Dr. Sonia Gador <span>Pediatrics</span></li>
+          </ul>
+        </div>
+        <div class="info-tile">
+          <div class="info-tile-title">Available Services</div>
+          <ul>
+            <li>PhilHealth / YAKAP <span>Registration &amp; profile updates</span></li>
+            <li>Diagnostic Lab <span>Routine &amp; specialty testing</span></li>
+            <li>Consultations <span>30-minute scheduled slots</span></li>
+          </ul>
+        </div>
+        <div class="info-tile">
+          <div class="info-tile-title">How Booking Works</div>
+          <p>Create a patient account or sign in to reserve an open 8:00 AM–5:00 PM slot. Staff dashboards sync live with real-time queue counters.</p>
+        </div>
       </div>
     </div>
 
@@ -836,7 +918,7 @@
 
     async function renderSession(session) {
       const loggedIn = Boolean(session);
-      el('loginCard').classList.toggle('hidden', loggedIn);
+      el('authSection').classList.toggle('hidden', loggedIn);
 
       if (!loggedIn) {
         currentRole = null;
