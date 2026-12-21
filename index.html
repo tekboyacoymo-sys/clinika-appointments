@@ -148,3 +148,11 @@
       flex-wrap: wrap;
       gap: 10px;
       font-size: 13.5px;
+      if (sb) {
+      sb.auth.getSession().then(({ data }) => renderSession(data.session));
+      sb.auth.onAuthStateChange((_event, session) => renderSession(session));
+      subscribeRealtime();
+    }
+  </script>
+</body>
+</html>
