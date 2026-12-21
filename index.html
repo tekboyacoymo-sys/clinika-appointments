@@ -1430,7 +1430,54 @@
         )
         .subscribe();
     }
+.subscribe();
+    }
 
+    el('createStaffForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sb) return;
+      const msg = el('createStaffMsg');
+      msg.textContent = 'Creating staff account...';
+
+      const form = Object.fromEntries(new FormData(e.target).entries());
+
+      try {
+        const { data, error } = await sb.functions.invoke('create-staff', {
+          body: {
+            full_name: form.full_name,
+            email: form.email,
+            password: form.password,
+            role: form.role
+          }
+        });
+
+        if (error) {
+          msg.textContent = `Error: ${error.message}`;
+          return;
+        }
+        if (data?.error) {
+          msg.textContent = `Error: ${data.error}`;
+          return;
+        }
+
+        msg.textContent = `Created ${data.role} account for ${data.full_name}! They can sign in now.`;
+        e.target.reset();
+        if (typeof loadStaffProfiles === 'function') {
+          await loadStaffProfiles();
+        }
+      } catch (err) {
+        msg.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    if (sb) {
+      sb.auth.getSession().then(({ data }) => renderSession(data.session));
+      sb.auth.onAuthStateChange((_event, session) => renderSession(session));
+      subscribeRealtime();
+    }
+  </script>
+</body>
+</html>
     if (sb) {
       sb.auth.getSession().then(({ data }) => renderSession(data.session));
       sb.auth.onAuthStateChange((_event, session) => renderSession(session));
