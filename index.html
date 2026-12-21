@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Clinika Dapitan — Appointments & Patient Records</title>
   <style>
-        :root {
+    :root {
       --bg: #f1f5f9;
       --bg-accent: #e0f2fe;
       --card: #ffffff;
@@ -34,11 +34,14 @@
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 42%),
-        radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.08), transparent 42%),
-        var(--bg);
+        radial-gradient(circle at 15% 15%, rgba(13, 148, 136, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.18), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(15, 118, 110, 0.16), transparent 45%),
+        radial-gradient(rgba(15, 118, 110, 0.10) 1px, transparent 1px),
+        linear-gradient(160deg, #ecfeff 0%, #f1f5f9 55%, #e0f2fe 100%);
+      background-size: auto, auto, auto, 24px 24px, auto;
       color: var(--text);
-      padding: 20px 14px 40px;
+      padding: 28px 14px 44px;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -61,6 +64,59 @@
     .card:hover {
       box-shadow: var(--shadow-md);
       border-color: var(--border-strong);
+    }
+
+    /* Login Card Polish */
+    #loginCard {
+      max-width: 780px;
+      margin: 4vh auto 0;
+      padding: 28px;
+      border-top: 4px solid var(--primary);
+      box-shadow: 0 20px 45px -15px rgba(15, 118, 110, 0.22), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    .brand-hero {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .brand-hero h1 {
+      font-size: 1.6rem;
+      margin: 0 0 6px;
+      color: #0f172a;
+    }
+
+    .brand-hero p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .login-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
     }
 
     h1 {
@@ -99,7 +155,6 @@
       font-size: 0.85em;
     }
 
-    /* Inputs & Selects */
     input, select, button {
       padding: 10px 13px;
       border-radius: var(--radius-sm);
@@ -115,9 +170,7 @@
       width: 100%;
     }
 
-    input::placeholder {
-      color: #94a3b8;
-    }
+    input::placeholder { color: #94a3b8; }
 
     input:focus, select:focus {
       outline: none;
@@ -126,7 +179,6 @@
       box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
 
-    /* Buttons */
     button {
       background: linear-gradient(180deg, #0d9488 0%, var(--primary) 100%);
       color: #ffffff;
@@ -142,9 +194,7 @@
       box-shadow: 0 4px 10px -2px rgba(15, 118, 110, 0.35);
     }
 
-    button:active {
-      transform: translateY(1px);
-    }
+    button:active { transform: translateY(1px); }
 
     button.secondary {
       background: #f1f5f9;
@@ -172,20 +222,103 @@
       border-color: var(--danger);
     }
 
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+
+    #loginForm.grid {
+      grid-template-columns: 1fr 1fr auto;
+    }
+
     #signupForm.grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    @media (max-width: 760px) {
-      #signupForm.grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+    /* Today's Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
-    @media (max-width: 600px) {
-      #signupForm.grid {
-        grid-template-columns: 1fr;
-      }
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .stat-card.teal .stat-value { color: var(--primary); }
+    .stat-card.amber .stat-value { color: #b45309; }
+    .stat-card.green .stat-value { color: #15803d; }
+
+    .doc-slots {
+      display: grid;
+      gap: 3px;
+      font-size: 12px;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .doc-slots div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .doc-slots span { color: var(--muted); }
+
+    /* Date Filter Pills */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .filter-pills button {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .filter-pills button.active {
+      background: linear-gradient(180deg, #0d9488 0%, var(--primary) 100%);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .filter-pills input[type="date"] {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 999px;
     }
 
     /* Auth Tabs */
@@ -216,7 +349,6 @@
       color: var(--text);
     }
 
-    /* Scrollable Sticky-Header Tables */
     .table-wrap {
       overflow: auto;
       max-height: 360px;
@@ -262,17 +394,9 @@
       vertical-align: middle;
     }
 
-    tbody tr:hover {
-      background: #f8fafc;
-    }
-
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    td.nowrap {
-      white-space: nowrap;
-    }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr:last-child td { border-bottom: none; }
+    td.nowrap { white-space: nowrap; }
 
     .actions {
       display: flex;
@@ -286,7 +410,6 @@
       border-radius: 8px;
     }
 
-    /* Badges */
     .badge {
       display: inline-flex;
       align-items: center;
@@ -301,17 +424,9 @@
       vertical-align: middle;
     }
 
-    .badge.admin {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
+    .badge.admin { background: var(--primary-soft); color: var(--primary); }
+    .badge.patient { background: #dbeafe; color: #1d4ed8; }
 
-    .badge.patient {
-      background: #dbeafe;
-      color: #1d4ed8;
-    }
-
-    /* Status & Visibility */
     .hidden { display: none !important; }
     #appView:not(.hidden), #patientView:not(.hidden) { display: grid; gap: 18px; }
 
@@ -321,7 +436,6 @@
       margin-top: 8px;
     }
 
-    /* Edit Patient Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -347,13 +461,31 @@
       box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
     }
 
-    /* Mobile polish */
+    @media (max-width: 760px) {
+      #signupForm.grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      #loginCard {
+        margin-top: 12px;
+        padding: 20px;
+      }
+      #loginForm.grid {
+        grid-template-columns: 1fr;
+      }
+      .login-footer {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
     @media (max-width: 600px) {
       body { padding: 12px 10px 32px; }
       .card { padding: 16px; border-radius: 12px; }
       h1 { font-size: 1.2rem; }
-      .grid { grid-template-columns: 1fr; }
-    }
+      .grid, #signupForm.grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -361,7 +493,12 @@
   <div class="container">
     <!-- Auth View -->
     <div id="loginCard" class="card">
-      <h1>Clinika Dapitan Diagnostic Center</h1>
+      <div class="brand-hero">
+        <span class="brand-pill">Dapitan City · Zamboanga del Norte</span>
+        <h1>Clinika Dapitan Diagnostic Center</h1>
+        <p>Online Appointment Booking &amp; Patient Records Portal — fast, secure scheduling for patients and clinic staff.</p>
+      </div>
+
       <div class="tabs">
         <button id="tabLogin" type="button">Sign In</button>
         <button id="tabSignup" type="button" class="secondary">Create Patient Account</button>
@@ -390,6 +527,11 @@
       </form>
 
       <p id="authMsg" class="status"></p>
+
+      <div class="login-footer">
+        <span><strong>Services:</strong> OB-GYNE · Family Medicine · Pediatrics · Diagnostic Lab · PhilHealth/YAKAP</span>
+        <span><strong>Hours:</strong> Mon–Sat, 8:00 AM – 5:00 PM</span>
+      </div>
     </div>
 
     <!-- Patient Self-Booking Portal -->
@@ -515,6 +657,29 @@
       <!-- Appointments Table -->
       <div class="card">
         <h2>Upcoming Appointments</h2>
+        <div class="summary-grid">
+          <div class="stat-card teal">
+            <span class="stat-label">Total Booked Today</span>
+            <span class="stat-value" id="statTotalToday">0</span>
+          </div>
+          <div class="stat-card amber">
+            <span class="stat-label">Pending Today</span>
+            <span class="stat-value" id="statPendingToday">0</span>
+          </div>
+          <div class="stat-card green">
+            <span class="stat-label">Completed Today</span>
+            <span class="stat-value" id="statCompletedToday">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Slots Remaining Today</span>
+            <div class="doc-slots" id="statSlotsRemaining">
+              <div><span>Dr. Castor</span><strong>17 left</strong></div>
+              <div><span>Dr. Jumawan</span><strong>17 left</strong></div>
+              <div><span>Dr. Gador</span><strong>17 left</strong></div>
+            </div>
+          </div>
+        </div>
+
         <div class="grid">
           <input id="searchInput" placeholder="Search patient name or PIN..." />
           <select id="doctorFilter">
@@ -525,6 +690,14 @@
           </select>
           <button id="refreshBtn" type="button" class="secondary">Refresh</button>
         </div>
+
+        <div class="filter-pills" id="dateFilterPills">
+          <button type="button" data-date-mode="today" class="active">Today</button>
+          <button type="button" data-date-mode="tomorrow">Tomorrow</button>
+          <button type="button" data-date-mode="all">All Upcoming</button>
+          <input type="date" id="customDateFilter" title="Filter by specific date" />
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -606,6 +779,7 @@
     let currentPatient = null;
     let allPatients = [];
     let apptChannel = null;
+    let activeDateMode = 'today'; // 'today' | 'tomorrow' | 'all' | 'custom'
 
     try {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -613,7 +787,6 @@
       el('authMsg').textContent = `Init error: ${err.message}`;
     }
 
-    // Populate 30-minute time slots (08:00 AM - 11:30 AM, 01:00 PM - 05:00 PM)
     function populateTimeSlots() {
       const slots = [
         '08:00 AM', '08:30 AM', '09:00 AM', '09:30 AM',
@@ -629,7 +802,6 @@
     }
     populateTimeSlots();
 
-    // Auth tab switching
     function showAuthTab(mode) {
       const isLogin = mode === 'login';
       el('loginForm').classList.toggle('hidden', !isLogin);
@@ -790,9 +962,7 @@
 
       const { error } = await sb.from('patients').insert(payload).select().single();
       el('selfProfileMsg').textContent = error ? `Error: ${error.message}` : 'Profile saved!';
-      if (!error) {
-        await renderSession(session);
-      }
+      if (!error) await renderSession(session);
     });
 
     el('patientApptForm').addEventListener('submit', async (e) => {
@@ -946,6 +1116,58 @@
       `).join('');
     }
 
+    function getDateISO(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getTodayISO() {
+      return getDateISO(0);
+    }
+
+    function setActiveDatePill(mode) {
+      activeDateMode = mode;
+      document.querySelectorAll('#dateFilterPills button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.dateMode === mode);
+      });
+      if (mode !== 'custom') {
+        el('customDateFilter').value = '';
+      }
+      loadAppointments();
+    }
+
+    function updateTodaySummary(allRows) {
+      const today = getTodayISO();
+      const todaysRows = (allRows || []).filter(a => a.appointment_date === today);
+      const totalSlotsPerDoctor = 17;
+
+      const totalBooked = todaysRows.length;
+      const pending = todaysRows.filter(a => (a.status || 'Pending').toLowerCase() === 'pending').length;
+      const completed = todaysRows.filter(a => (a.status || '').toLowerCase() === 'completed').length;
+
+      el('statTotalToday').textContent = totalBooked;
+      el('statPendingToday').textContent = pending;
+      el('statCompletedToday').textContent = completed;
+
+      const doctors = [
+        { key: 'Dr. Edeliza L. Castor (OB-GYNE)', label: 'Dr. Castor' },
+        { key: 'Dr. Caselyn Jumawan (Family Doctor)', label: 'Dr. Jumawan' },
+        { key: 'Dr. Sonia Gador (Pedia)', label: 'Dr. Gador' }
+      ];
+
+      el('statSlotsRemaining').innerHTML = doctors.map(doc => {
+        const used = todaysRows.filter(
+          a => a.doctor_name === doc.key && (a.status || '').toLowerCase() !== 'cancelled'
+        ).length;
+        const left = Math.max(0, totalSlotsPerDoctor - used);
+        return `<div><span>${doc.label}</span><strong>${left} left</strong></div>`;
+      }).join('');
+    }
+
     async function loadAppointments() {
       let query = sb
         .from('appointments')
@@ -958,6 +1180,8 @@
       const { data, error } = await query;
       if (error) return console.error(error);
 
+      updateTodaySummary(data);
+
       const q = el('searchInput').value.trim().toLowerCase();
       const filtered = q
         ? data.filter(a =>
@@ -966,9 +1190,20 @@
           )
         : data;
 
+      let targetDate = null;
+      if (activeDateMode === 'today') targetDate = getDateISO(0);
+      else if (activeDateMode === 'tomorrow') targetDate = getDateISO(1);
+      else if (activeDateMode === 'custom' && el('customDateFilter').value) {
+        targetDate = el('customDateFilter').value;
+      }
+
+      const dateFiltered = targetDate
+        ? filtered.filter(a => a.appointment_date === targetDate)
+        : filtered;
+
       const isAdmin = currentRole === 'admin';
 
-      el('apptBody').innerHTML = filtered.map(a => `
+      el('apptBody').innerHTML = dateFiltered.map(a => `
         <tr>
           <td class="nowrap">${a.appointment_date} · ${a.time_slot}</td>
           <td>${a.patients?.full_name || 'Unknown'}</td>
@@ -980,7 +1215,7 @@
             ${isAdmin ? `<button class="danger" onclick="deleteAppointment('${a.id}')">Delete</button>` : ''}
           </td>
         </tr>
-      `).join('');
+      `).join('') || '<tr><td colspan="6" class="status">No appointments for this filter.</td></tr>';
     }
 
     window.updateStatus = async (id, status) => {
@@ -1031,6 +1266,17 @@
     el('refreshBtn').addEventListener('click', loadAppointments);
     el('doctorFilter').addEventListener('change', loadAppointments);
     el('searchInput').addEventListener('input', loadAppointments);
+
+    document.querySelectorAll('#dateFilterPills button').forEach(btn => {
+      btn.addEventListener('click', () => setActiveDatePill(btn.dataset.dateMode));
+    });
+    el('customDateFilter').addEventListener('change', () => {
+      if (el('customDateFilter').value) {
+        setActiveDatePill('custom');
+      } else {
+        setActiveDatePill('all');
+      }
+    });
 
     function subscribeRealtime() {
       if (!sb || apptChannel) return;
