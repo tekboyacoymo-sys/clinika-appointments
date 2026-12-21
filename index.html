@@ -979,7 +979,6 @@
         return;
       }
       
-      const staffProfile = await loadStaffProfile(session.user.id);
       if (staffProfile && !staffProfile.active) {
         const msg = 'This staff account has been deactivated. Please contact the clinic administrator.';
         await sb.auth.signOut();
@@ -987,7 +986,8 @@
         el('patientView').classList.add('hidden');
         el('authSection').classList.remove('hidden');
         el('authMsg').textContent = msg;
-        setTimeout(() => { el('authMsg').textContent = msg; }, 50);
+        el('authMsg').style.color = '#dc2626';
+        el('authMsg').style.fontWeight = '600';
         return;
       }
 
