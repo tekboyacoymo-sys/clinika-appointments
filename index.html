@@ -1451,8 +1451,24 @@
 });
 
         if (error) {
-          msg.textContent = `Error: ${error.message}`;
+          let detail = error.message;
+          if (error.context) {
+            try {
+              const clone = error.context.clone();
+              const text = await clone.text();
+              if (text) {
+                try {
+                  const parsed = JSON.parse(text);
+                  detail = parsed?.error || parsed?.detail || parsed?.message || text;
+                } catch {
+                  detail = text;
+                }
+              }
+            } catch {}
+          }
+          msg.textContent = `Error (${error.context?.status ?? 'err'}): ${detail}`;
           return;
+        }
         }
         if (data?.error) {
           msg.textContent = `Error: ${data.error}`;
