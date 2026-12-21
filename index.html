@@ -988,8 +988,14 @@
         el('authSection').classList.remove('hidden');
         el('authMsg').textContent = 'This staff account has been deactivated. Please contact the clinic administrator.';
         return;
-      }
+     }
 
+      if (staffProfile) {
+        currentRole = staffProfile.role;
+        const isAdmin = currentRole === 'admin';
+        el('patientView').classList.add('hidden');
+        el('authSection').classList.add('hidden');
+        el('appView').classList.remove('hidden');
         el('userLabel').textContent = `Signed in as ${staffProfile.full_name} (${session.user.email})`;
         const roleBadge = el('roleBadge');
         roleBadge.textContent = currentRole.toUpperCase();
