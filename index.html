@@ -1441,14 +1441,14 @@
       const form = Object.fromEntries(new FormData(e.target).entries());
 
       try {
-        const { data, error } = await sb.functions.invoke('create-staff', {
-          body: {
-            full_name: form.full_name,
-            email: form.email,
-            password: form.password,
-            role: form.role
-          }
-        });
+        const { data, error } = await sb.functions.invoke('bright-api', {
+  body: {
+    full_name: form.full_name,
+    email: form.email,
+    password: form.password,
+    role: form.role
+  }
+});
 
         if (error) {
           msg.textContent = `Error: ${error.message}`;
