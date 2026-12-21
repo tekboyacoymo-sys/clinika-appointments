@@ -848,8 +848,22 @@
 
       <!-- Admin-Only Panel -->
       <div id="adminPanel" class="card hidden">
+        
         <h2>Admin Panel — Staff Profiles</h2>
-        <p class="status" style="margin-top:0;">Visible only to <strong>admin</strong> accounts. Add new login emails under Supabase Authentication → Users, then insert their UUID into <code>staff_profiles</code>.</p>
+        <p class="status" style="margin-top:0;">Visible only to <strong>admin</strong> accounts. Create new staff or admin logins directly below.</p>
+
+        <form id="createStaffForm" class="grid" style="margin-bottom: 14px;">
+          <input name="full_name" placeholder="Staff Full Name (e.g. Joy)" required />
+          <input name="email" type="email" placeholder="Staff Email" required />
+          <input name="password" type="password" placeholder="Password (min 6 chars)" minlength="6" required />
+          <select name="role" required>
+            <option value="staff">Staff</option>
+            <option value="admin">Admin</option>
+          </select>
+          <button type="submit">Create Staff Account</button>
+        </form>
+        <p id="createStaffMsg" class="status" style="margin-top:0;"></p>
+
         <div class="table-wrap" style="max-height: 240px;">
           <table>
             <thead>
@@ -859,8 +873,6 @@
           </table>
         </div>
       </div>
-    </div>
-  </div>
 
   <!-- Edit Patient Modal -->
   <div id="editPatientModal" class="modal-backdrop hidden">
