@@ -66,7 +66,6 @@
       border-color: var(--border-strong);
     }
 
-    /* Full-Screen Bigger Login Layout */
     #authSection {
       min-height: calc(100vh - 72px);
       display: flex;
@@ -120,7 +119,6 @@
       color: var(--muted);
     }
 
-    /* Bigger Tabs & Inputs on Login Card */
     #loginCard .tabs {
       padding: 6px;
       margin: 22px 0 24px;
@@ -151,7 +149,6 @@
       color: var(--muted);
     }
 
-    /* Below-card Info Strip */
     .info-strip {
       max-width: 920px;
       width: 100%;
@@ -323,7 +320,6 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    /* Today's Summary Cards */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -375,7 +371,6 @@
 
     .doc-slots span { color: var(--muted); }
 
-    /* Date Filter Pills */
     .filter-pills {
       display: flex;
       gap: 6px;
@@ -407,7 +402,6 @@
       border-radius: 999px;
     }
 
-    /* Auth Tabs */
     .tabs {
       display: flex;
       gap: 6px;
@@ -631,7 +625,7 @@
         </div>
       </div>
 
-      <!-- Info Strip Filling the Lower Landing Space -->
+      <!-- Info Strip -->
       <div class="info-strip">
         <div class="info-tile">
           <div class="info-tile-title">Attending Physicians</div>
@@ -712,7 +706,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Date & Time</th><th>Service</th><th>Doctor</th><th>Status</th></tr>
+              <tr><th>Date &amp; Time</th><th>Service</th><th>Doctor</th><th>Status</th></tr>
             </thead>
             <tbody id="myApptBody"></tbody>
           </table>
@@ -823,7 +817,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Date & Time</th><th>Patient</th><th>Service</th><th>Doctor</th><th>Status</th><th>Action</th></tr>
+              <tr><th>Date &amp; Time</th><th>Patient</th><th>Service</th><th>Doctor</th><th>Status</th><th>Action</th></tr>
             </thead>
             <tbody id="apptBody"></tbody>
           </table>
@@ -909,12 +903,14 @@
 
     const SUPABASE_URL = 'https://haezicyuwopuxeamlfjm.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_-gbNXWShVbd_SlCEsG6Umg_DbXOo5YU';
+    const EDGE_FUNCTION_SLUG = 'bright-api';
+
     let sb = null;
     let currentRole = null;
     let currentPatient = null;
     let allPatients = [];
     let apptChannel = null;
-    let activeDateMode = 'today'; // 'today' | 'tomorrow' | 'all' | 'custom'
+    let activeDateMode = 'today';
 
     try {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -1022,7 +1018,10 @@
 
     el('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!sb) return;
+      if (!sb) {
+        el('authMsg').textContent = 'Supabase client failed to initialize.';
+        return;
+      }
       el('authMsg').textContent = 'Signing in...';
       try {
         const { data, error } = await sb.auth.signInWithPassword({
@@ -1030,13 +1029,14 @@
           password: el('loginPassword').value
         });
         if (error) {
-          el('authMsg').textContent = error.message;
+          el('authMsg').textContent = `Auth error: ${error.message}`;
           return;
         }
-        el('authMsg').textContent = '';
+        el('authMsg').textContent = 'Signed in, loading profile...';
         await renderSession(data.session);
+        el('authMsg').textContent = '';
       } catch (err) {
-        el('authMsg').textContent = `Login error: ${err.message}`;
+        el('authMsg').textContent = `Login error: ${err?.message || err}`;
       }
     });
 
@@ -1432,6 +1432,30 @@
         .subscribe();
     }
 
+    async function readFunctionError(error) {
+      let status = error?.context?.status ?? 'err';
+      let detail = error?.message || 'Unknown Edge Function error';
+
+      if (error?.context) {
+        try {
+          const clone = error.context.clone();
+          const text = await clone.text();
+          if (text) {
+            try {
+              const parsed = JSON.parse(text);
+              detail = parsed?.error || parsed?.detail || parsed?.message || text;
+            } catch {
+              detail = text;
+            }
+          }
+        } catch {
+          // Keep default error.message
+        }
+      }
+
+      return `Error (${status}): ${detail}`;
+    }
+
     el('createStaffForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!sb) return;
@@ -1441,34 +1465,24 @@
       const form = Object.fromEntries(new FormData(e.target).entries());
 
       try {
-        const { data, error } = await sb.functions.invoke('bright-api', {
-  body: {
-    full_name: form.full_name,
-    email: form.email,
-    password: form.password,
-    role: form.role
-  }
-});
+        const { data: { session } } = await sb.auth.getSession();
+        const headers = session?.access_token
+          ? { Authorization: `Bearer ${session.access_token}` }
+          : undefined;
+
+        const { data, error } = await sb.functions.invoke(EDGE_FUNCTION_SLUG, {
+          headers,
+          body: {
+            full_name: form.full_name,
+            email: form.email,
+            password: form.password,
+            role: form.role
+          }
+        });
 
         if (error) {
-          let detail = error.message;
-          if (error.context) {
-            try {
-              const clone = error.context.clone();
-              const text = await clone.text();
-              if (text) {
-                try {
-                  const parsed = JSON.parse(text);
-                  detail = parsed?.error || parsed?.detail || parsed?.message || text;
-                } catch {
-                  detail = text;
-                }
-              }
-            } catch {}
-          }
-          msg.textContent = `Error (${error.context?.status ?? 'err'}): ${detail}`;
+          msg.textContent = await readFunctionError(error);
           return;
-        }
         }
         if (data?.error) {
           msg.textContent = `Error: ${data.error}`;
