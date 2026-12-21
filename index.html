@@ -978,11 +978,11 @@
         const msg = 'This staff account has been deactivated. Please contact the clinic administrator.';
         el('authMsg').textContent = msg;
         el('authMsg').style.color = '#dc2626';
-        el('authMsg').style.fontWeight = '600';    
+        el('authMsg').style.fontWeight = '600';
+        await sb.auth.signOut();
         el('appView').classList.add('hidden');
         el('patientView').classList.add('hidden');
         el('authSection').classList.remove('hidden'); 
-       // await sb.auth.signOut();
         return;
       }
 
