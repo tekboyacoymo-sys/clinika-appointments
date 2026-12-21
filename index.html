@@ -944,14 +944,14 @@
     el('tabLogin').addEventListener('click', () => showAuthTab('login'));
     el('tabSignup').addEventListener('click', () => showAuthTab('signup'));
 
-    async function loadStaffProfile(userId) {
+   async function loadStaffProfile(userId) {
       const { data, error } = await sb
         .from('staff_profiles')
         .select('full_name, role, active')
         .eq('id', userId)
         .maybeSingle();
 
-      if (error || !data || !data.active) return null;
+      if (error || !data) return null;
       return data;
     }
 
@@ -981,11 +981,14 @@
 
       const staffProfile = await loadStaffProfile(session.user.id);
 
-      if (staffProfile) {
-        currentRole = staffProfile.role;
-        const isAdmin = currentRole === 'admin';
+      if (staffProfile && !staffProfile.active) {
+        await sb.auth.signOut();
+        el('appView').classList.add('hidden');
         el('patientView').classList.add('hidden');
-        el('appView').classList.remove('hidden');
+        el('authSection').classList.remove('hidden');
+        el('authMsg').textContent = 'This staff account has been deactivated. Please contact the clinic administrator.';
+        return;
+      }
 
         el('userLabel').textContent = `Signed in as ${staffProfile.full_name} (${session.user.email})`;
         const roleBadge = el('roleBadge');
