@@ -1044,12 +1044,15 @@
           loadAppointments(),
           isAdmin ? loadStaffProfiles() : Promise.resolve()
         ]);
-      } else {
-        currentRole = 'patient';
-        el('appView').classList.add('hidden');
-        el('patientView').classList.remove('hidden');
-        el('patientUserLabel').textContent = `Signed in as ${session.user.email}`;
+       function setActiveView(view) {
+      const authEl = el('authSection');
+      const appEl = el('appView');
+      const patientEl = el('patientView');
 
+      if (authEl) authEl.classList.toggle('hidden', view !== 'auth');
+      if (appEl) appEl.classList.toggle('hidden', view !== 'staff');
+      if (patientEl) patientEl.classList.toggle('hidden', view !== 'patient');
+}
         const p = await loadMyPatientProfile(session.user.id);
         if (p) {
           el('myProfileInfo').textContent = `${p.full_name} · ${p.contact_number}${p.philhealth_pin ? ` · PhilHealth PIN: ${p.philhealth_pin}` : ''}`;
